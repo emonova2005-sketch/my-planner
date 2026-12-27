@@ -18,7 +18,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 40px; }
+    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 44px; }
 
     .center-msg {
       min-height: 75vh; display: flex; flex-direction: column; align-items: center;
@@ -70,19 +70,19 @@
       background: var(--sec-bg); padding: 4px; border-radius: 12px; margin-bottom: 14px;
     }
     .tab-btn {
-      border: none; background: transparent; color: var(--hint); padding: 8px 10px;
-      border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.15s;
+      border: none; background: transparent; color: var(--hint); padding: 8px 8px;
+      border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s;
     }
     .tab-btn.active {
       background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
 
-    /* Навигация по месяцам */
+    /* Навигация по периодам */
     .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .month-title { font-size: 18px; font-weight: 700; text-transform: capitalize; }
+    .month-title { font-size: 17px; font-weight: 700; text-transform: capitalize; text-align: center; }
     .nav-btn {
       background: var(--sec-bg); color: var(--text); border: none; width: 34px; height: 34px;
-      border-radius: 10px; font-size: 18px; cursor: pointer;
+      border-radius: 10px; font-size: 18px; cursor: pointer; flex-shrink: 0;
     }
 
     /* Календарь */
@@ -104,11 +104,11 @@
     .day-dots .dot { width: 5px; height: 5px; }
     .day.selected .day-dots .dot { box-shadow: 0 0 0 1px rgba(255,255,255,0.8); }
 
-    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .section-header h2 { font-size: 16px; }
     .add-btn {
-      background: var(--btn); color: var(--btn-text); border: none; padding: 8px 14px;
-      border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
+      background: var(--btn); color: var(--btn-text); border: none; padding: 8px 13px;
+      border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
 
     /* Карточки и формы */
@@ -148,6 +148,7 @@
     }
     .form-box textarea { resize: vertical; min-height: 60px; }
     .form-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .form-actions { display: flex; gap: 8px; }
     .form-actions button { flex: 1; padding: 10px; border-radius: 10px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; }
     .btn-save { background: var(--btn); color: var(--btn-text); }
@@ -179,6 +180,88 @@
     .expense-note { font-size: 13px; color: var(--hint); margin-top: 2px; word-break: break-word; }
     .expense-date { font-size: 11px; color: var(--hint); margin-top: 3px; }
     .expense-amount { font-size: 15px; font-weight: 700; white-space: nowrap; }
+
+    /* Рацион на неделю */
+    .ing-builder { display: flex; flex-direction: column; gap: 6px; }
+    .ing-builder-label { font-size: 13px; font-weight: 600; color: var(--hint); }
+    .ing-input-row { display: grid; grid-template-columns: 1fr 96px 28px; gap: 6px; align-items: center; }
+    .ing-input-row input { padding: 8px 9px !important; font-size: 13px !important; }
+    .remove-ing-btn {
+      background: none; border: none; color: var(--hint); font-size: 18px; cursor: pointer;
+      height: 32px; display: flex; align-items: center; justify-content: center;
+    }
+    .add-ing-row-btn {
+      background: var(--bg); color: var(--btn); border: 1px dashed var(--border);
+      border-radius: 9px; padding: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    .shopping-box {
+      background: var(--sec-bg); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .shopping-header {
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+      font-size: 14px; font-weight: 700;
+    }
+    .shopping-list {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: none; flex-direction: column; gap: 7px;
+    }
+    .shopping-list.open { display: flex; }
+
+    .week-days { display: flex; flex-direction: column; gap: 10px; }
+    .meal-day-card {
+      background: var(--sec-bg); border-radius: 14px; padding: 12px;
+      border: 1px solid transparent;
+    }
+    .meal-day-card.today-card { border-color: var(--btn); }
+    .meal-day-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .meal-day-title { font-size: 15px; font-weight: 700; }
+    .meal-day-date { font-size: 12px; color: var(--hint); font-weight: 500; margin-left: 6px; }
+    .mini-add-btn {
+      background: var(--bg); color: var(--btn); border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .meal-empty { font-size: 13px; color: var(--hint); }
+
+    .dish-item {
+      background: var(--bg); border-radius: 11px; padding: 10px; margin-top: 7px;
+    }
+    .dish-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .dish-title-wrap { flex: 1; min-width: 0; }
+    .dish-tag {
+      display: inline-block; font-size: 11px; font-weight: 600; color: var(--btn);
+      background: var(--sec-bg); padding: 2px 7px; border-radius: 6px; margin-bottom: 4px;
+    }
+    .dish-name { font-size: 15px; font-weight: 700; word-break: break-word; }
+
+    .ing-list { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+    .ing-item {
+      display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;
+    }
+    .ing-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--btn); flex-shrink: 0; }
+    .ing-item.bought span { text-decoration: line-through; opacity: 0.55; }
+    .ing-qty { color: var(--hint); font-size: 12px; margin-left: auto; white-space: nowrap; }
+
+    .quick-ing-btn {
+      margin-top: 8px; background: none; border: none; color: var(--btn);
+      font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 0;
+    }
+    .quick-ing-form {
+      margin-top: 7px; display: none; grid-template-columns: 1fr 82px auto; gap: 5px;
+    }
+    .quick-ing-form.open { display: grid; }
+    .quick-ing-form input {
+      background: var(--sec-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 8px; font-size: 12px; width: 100%;
+    }
+    .quick-ing-form button {
+      background: var(--btn); color: var(--btn-text); border: none;
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -196,6 +279,9 @@
 
     const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
     const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    const MONTHS_SHORT = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+    const WEEKDAYS_FULL = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+    const MEAL_TYPES = ['Завтрак', 'Обед', 'Ужин', 'Перекус / Выпечка'];
 
     const EXPENSE_GROUPS = [
       {
@@ -264,16 +350,41 @@
     let viewYear = today.getFullYear();
     let viewMonth = today.getMonth();
     let selectedDate = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
+    let viewWeekStart = getMonday(today);
 
     let usersMap = {};
     let currentUser = null;
     let currentMode = null; // null = меню, 'personal' = личный, 'family' = семейный
     let personalTab = 'calendar'; // 'calendar' | 'finance'
+    let familyTab = 'calendar';   // 'calendar' | 'meals'
+
     let monthTasks = [];
     let monthExpenses = [];
+    let weekMeals = [];
+    let shoppingListOpen = false;
 
     function toDateStr(y, m, d) {
       return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function dateObjToStr(d) {
+      return toDateStr(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+
+    function getMonday(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay();
+      const diff = (day === 0 ? -6 : 1) - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function formatWeekRange(mondayDate) {
+      const sunday = new Date(mondayDate);
+      sunday.setDate(mondayDate.getDate() + 6);
+      const startPart = `${mondayDate.getDate()} ${MONTHS_SHORT[mondayDate.getMonth()]}`;
+      const endPart = `${sunday.getDate()} ${MONTHS_SHORT[sunday.getMonth()]}`;
+      return `${startPart} — ${endPart}`;
     }
 
     function escapeHtml(str) {
@@ -327,10 +438,15 @@
       sb.channel('planner-realtime')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, () => {
           if (currentMode === null) updateMenuBadges();
-          else if (currentMode === 'family' || personalTab === 'calendar') loadMonthTasks();
+          else if ((currentMode === 'family' && familyTab === 'calendar') || (currentMode === 'personal' && personalTab === 'calendar')) {
+            loadMonthTasks();
+          }
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'expenses' }, () => {
           if (currentMode === 'personal' && personalTab === 'finance') loadMonthExpenses();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'meals' }, () => {
+          if (currentMode === 'family' && familyTab === 'meals') loadWeekMeals();
         })
         .subscribe();
 
@@ -361,7 +477,7 @@
             <div class="menu-icon">🏠</div>
             <div class="menu-info">
               <div class="menu-card-title">Семейный планер</div>
-              <div class="menu-card-desc">Общие планы, встречи и дела на месяц</div>
+              <div class="menu-card-desc">Общий календарь и рацион с ингредиентами на неделю</div>
             </div>
             <span class="menu-badge empty-badge" id="familyBadge">...</span>
           </button>
@@ -403,9 +519,11 @@
     async function openPlanner(mode) {
       currentMode = mode;
       personalTab = 'calendar';
+      familyTab = 'calendar';
       viewYear = today.getFullYear();
       viewMonth = today.getMonth();
       selectedDate = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
+      viewWeekStart = getMonday(today);
 
       if (tg?.BackButton) tg.BackButton.show();
       await renderPlannerScreen();
@@ -413,14 +531,24 @@
 
     async function renderPlannerScreen() {
       const isFamily = currentMode === 'family';
+      const isMeals = isFamily && familyTab === 'meals';
       const isFinance = !isFamily && personalTab === 'finance';
 
-      const tabsHtml = !isFamily ? `
-        <div class="tabs">
-          <button class="tab-btn ${personalTab === 'calendar' ? 'active' : ''}" id="tabCalendar">📅 Календарь</button>
-          <button class="tab-btn ${personalTab === 'finance' ? 'active' : ''}" id="tabFinance">💰 Финансы</button>
-        </div>
-      ` : '';
+      const tabsHtml = isFamily
+        ? `
+          <div class="tabs">
+            <button class="tab-btn ${familyTab === 'calendar' ? 'active' : ''}" id="tabFamCalendar">📅 Календарь</button>
+            <button class="tab-btn ${familyTab === 'meals' ? 'active' : ''}" id="tabFamMeals">🍽️ Рацион на неделю</button>
+          </div>
+        `
+        : `
+          <div class="tabs">
+            <button class="tab-btn ${personalTab === 'calendar' ? 'active' : ''}" id="tabPerCalendar">📅 Календарь</button>
+            <button class="tab-btn ${personalTab === 'finance' ? 'active' : ''}" id="tabPerFinance">💰 Финансы</button>
+          </div>
+        `;
+
+      const periodLabel = isMeals ? formatWeekRange(viewWeekStart) : `${MONTHS[viewMonth]} ${viewYear}`;
 
       app.innerHTML = `
         <div class="mode-bar">
@@ -429,31 +557,45 @@
         </div>
         ${tabsHtml}
         <div class="top-bar">
-          <button class="nav-btn" id="prevMonth">‹</button>
-          <div class="month-title" id="monthTitle">${MONTHS[viewMonth]} ${viewYear}</div>
-          <button class="nav-btn" id="nextMonth">›</button>
+          <button class="nav-btn" id="prevPeriod">‹</button>
+          <div class="month-title" id="periodTitle">${periodLabel}</div>
+          <button class="nav-btn" id="nextPeriod">›</button>
         </div>
         <div id="tabContent"></div>
       `;
 
       document.getElementById('backToMenuBtn').onclick = showMenu;
-      document.getElementById('prevMonth').onclick = () => changeMonth(-1);
-      document.getElementById('nextMonth').onclick = () => changeMonth(1);
+      document.getElementById('prevPeriod').onclick = () => changePeriod(-1);
+      document.getElementById('nextPeriod').onclick = () => changePeriod(1);
 
-      if (!isFamily) {
-        document.getElementById('tabCalendar').onclick = async () => {
+      if (isFamily) {
+        document.getElementById('tabFamCalendar').onclick = async () => {
+          if (familyTab === 'calendar') return;
+          familyTab = 'calendar';
+          await renderPlannerScreen();
+        };
+        document.getElementById('tabFamMeals').onclick = async () => {
+          if (familyTab === 'meals') return;
+          familyTab = 'meals';
+          await renderPlannerScreen();
+        };
+      } else {
+        document.getElementById('tabPerCalendar').onclick = async () => {
           if (personalTab === 'calendar') return;
           personalTab = 'calendar';
           await renderPlannerScreen();
         };
-        document.getElementById('tabFinance').onclick = async () => {
+        document.getElementById('tabPerFinance').onclick = async () => {
           if (personalTab === 'finance') return;
           personalTab = 'finance';
           await renderPlannerScreen();
         };
       }
 
-      if (isFinance) {
+      if (isMeals) {
+        renderMealsShell();
+        await loadWeekMeals();
+      } else if (isFinance) {
         renderFinanceShell();
         await loadMonthExpenses();
       } else {
@@ -462,7 +604,14 @@
       }
     }
 
-    async function changeMonth(delta) {
+    async function changePeriod(delta) {
+      if (currentMode === 'family' && familyTab === 'meals') {
+        viewWeekStart.setDate(viewWeekStart.getDate() + delta * 7);
+        document.getElementById('periodTitle').textContent = formatWeekRange(viewWeekStart);
+        await loadWeekMeals();
+        return;
+      }
+
       viewMonth += delta;
       if (viewMonth < 0) { viewMonth = 11; viewYear--; }
       if (viewMonth > 11) { viewMonth = 0; viewYear++; }
@@ -473,7 +622,7 @@
         selectedDate = toDateStr(viewYear, viewMonth, 1);
       }
 
-      document.getElementById('monthTitle').textContent = `${MONTHS[viewMonth]} ${viewYear}`;
+      document.getElementById('periodTitle').textContent = `${MONTHS[viewMonth]} ${viewYear}`;
 
       if (currentMode === 'personal' && personalTab === 'finance') {
         const expDateInput = document.getElementById('expDate');
@@ -689,6 +838,339 @@
       }
     }
 
+    /* ================= РАЦИОН НА НЕДЕЛЮ ================= */
+
+    function renderMealsShell() {
+      const dayOptions = WEEKDAYS_FULL.map((name, idx) => `<option value="${idx + 1}">${name}</option>`).join('');
+      const typeOptions = MEAL_TYPES.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+      document.getElementById('tabContent').innerHTML = `
+        <div class="shopping-box">
+          <div class="shopping-header" id="toggleShoppingBtn">
+            <span id="shoppingTitle">🛒 Все ингредиенты недели (0)</span>
+            <span id="shoppingArrow">▾</span>
+          </div>
+          <div class="shopping-list ${shoppingListOpen ? 'open' : ''}" id="shoppingList"></div>
+        </div>
+
+        <div class="section-header">
+          <h2>Меню по дням</h2>
+          <button class="add-btn" id="toggleMealFormBtn">+ Добавить блюдо</button>
+        </div>
+
+        <form class="form-box" id="mealForm">
+          <div class="form-grid-2">
+            <select id="mealDay">${dayOptions}</select>
+            <select id="mealType">${typeOptions}</select>
+          </div>
+          <input type="text" id="mealDishName" placeholder="Название блюда (например, Паста карбонара)" required />
+
+          <div class="ing-builder">
+            <div class="ing-builder-label">Ингредиенты для блюда:</div>
+            <div id="ingRowsContainer"></div>
+            <button type="button" class="add-ing-row-btn" id="addIngRowBtn">+ Ещё ингредиент</button>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" id="cancelMealFormBtn">Отмена</button>
+            <button type="submit" class="btn-save" id="saveMealBtn">Сохранить блюдо</button>
+          </div>
+        </form>
+
+        <div class="week-days" id="weekDaysList"></div>
+      `;
+
+      document.getElementById('toggleShoppingBtn').onclick = () => {
+        shoppingListOpen = !shoppingListOpen;
+        document.getElementById('shoppingList').classList.toggle('open', shoppingListOpen);
+        document.getElementById('shoppingArrow').textContent = shoppingListOpen ? '▴' : '▾';
+      };
+
+      document.getElementById('toggleMealFormBtn').onclick = () => {
+        const form = document.getElementById('mealForm');
+        const willOpen = !form.classList.contains('open');
+        if (willOpen) {
+          const todayIdx = today.getDay() === 0 ? 7 : today.getDay();
+          document.getElementById('mealDay').value = String(todayIdx);
+          resetIngredientRows();
+        }
+        form.classList.toggle('open', willOpen);
+        if (willOpen) document.getElementById('mealDishName').focus();
+      };
+
+      document.getElementById('cancelMealFormBtn').onclick = () => {
+        document.getElementById('mealForm').classList.remove('open');
+      };
+
+      document.getElementById('addIngRowBtn').onclick = () => addIngredientRow();
+      document.getElementById('mealForm').onsubmit = handleAddMeal;
+    }
+
+    function resetIngredientRows() {
+      const container = document.getElementById('ingRowsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+      addIngredientRow();
+      addIngredientRow();
+    }
+
+    function addIngredientRow(nameVal = '', amountVal = '') {
+      const container = document.getElementById('ingRowsContainer');
+      if (!container) return;
+      const row = document.createElement('div');
+      row.className = 'ing-input-row';
+      row.innerHTML = `
+        <input type="text" class="ing-name-input" placeholder="Ингредиент" value="${escapeHtml(nameVal)}" />
+        <input type="text" class="ing-amt-input" placeholder="Кол-во" value="${escapeHtml(amountVal)}" />
+        <button type="button" class="remove-ing-btn" title="Убрать">×</button>
+      `;
+      row.querySelector('.remove-ing-btn').onclick = () => row.remove();
+      container.appendChild(row);
+    }
+
+    async function loadWeekMeals() {
+      if (currentMode !== 'family' || familyTab !== 'meals') return;
+      const weekStr = dateObjToStr(viewWeekStart);
+
+      const { data, error } = await sb
+        .from('meals')
+        .select('*')
+        .eq('week_start', weekStr)
+        .order('day_of_week', { ascending: true })
+        .order('id', { ascending: true });
+
+      if (!error) {
+        weekMeals = data || [];
+        renderMeals();
+      }
+    }
+
+    function renderMeals() {
+      const daysContainer = document.getElementById('weekDaysList');
+      const shoppingTitle = document.getElementById('shoppingTitle');
+      const shoppingList = document.getElementById('shoppingList');
+      if (!daysContainer || !shoppingList) return;
+
+      // Сводный список всех ингредиентов недели
+      const allIngs = [];
+      weekMeals.forEach(meal => {
+        const ings = Array.isArray(meal.ingredients) ? meal.ingredients : [];
+        ings.forEach((ing, idx) => {
+          allIngs.push({
+            mealId: meal.id,
+            ingIdx: idx,
+            dishName: meal.dish_name,
+            name: ing.name,
+            amount: ing.amount,
+            bought: Boolean(ing.bought)
+          });
+        });
+      });
+
+      const unboughtCount = allIngs.filter(i => !i.bought).length;
+      shoppingTitle.textContent = allIngs.length
+        ? `🛒 Ингредиенты недели: осталось ${unboughtCount} из ${allIngs.length}`
+        : `🛒 Все ингредиенты недели (0)`;
+
+      if (!allIngs.length) {
+        shoppingList.innerHTML = `<div class="meal-empty">Добавьте блюда с ингредиентами, чтобы здесь собрался общий список продуктов</div>`;
+      } else {
+        shoppingList.innerHTML = allIngs.map(item => `
+          <label class="ing-item ${item.bought ? 'bought' : ''}">
+            <input type="checkbox" class="shop-ing-check" data-meal-id="${item.mealId}" data-ing-idx="${item.ingIdx}" ${item.bought ? 'checked' : ''} />
+            <span>${escapeHtml(item.name)} <small style="color:var(--hint)">(${escapeHtml(item.dishName)})</small></span>
+            ${item.amount ? `<span class="ing-qty">${escapeHtml(item.amount)}</span>` : ''}
+          </label>
+        `).join('');
+      }
+
+      // Карточки 7 дней недели
+      const todayStr = dateObjToStr(today);
+      daysContainer.innerHTML = WEEKDAYS_FULL.map((dayName, idx) => {
+        const dayNum = idx + 1;
+        const dObj = new Date(viewWeekStart);
+        dObj.setDate(viewWeekStart.getDate() + idx);
+        const dStr = dateObjToStr(dObj);
+        const isToday = dStr === todayStr;
+
+        const dayMeals = weekMeals
+          .filter(m => Number(m.day_of_week) === dayNum)
+          .sort((a, b) => MEAL_TYPES.indexOf(a.meal_type) - MEAL_TYPES.indexOf(b.meal_type) || a.id - b.id);
+
+        const dishesHtml = dayMeals.length
+          ? dayMeals.map(meal => {
+              const ings = Array.isArray(meal.ingredients) ? meal.ingredients : [];
+              const ingsHtml = ings.length
+                ? `<div class="ing-list">` + ings.map((ing, iIdx) => `
+                    <label class="ing-item ${ing.bought ? 'bought' : ''}">
+                      <input type="checkbox" class="dish-ing-check" data-meal-id="${meal.id}" data-ing-idx="${iIdx}" ${ing.bought ? 'checked' : ''} />
+                      <span>${escapeHtml(ing.name)}</span>
+                      ${ing.amount ? `<span class="ing-qty">${escapeHtml(ing.amount)}</span>` : ''}
+                    </label>
+                  `).join('') + `</div>`
+                : '';
+
+              return `
+                <div class="dish-item">
+                  <div class="dish-top">
+                    <div class="dish-title-wrap">
+                      <span class="dish-tag">${escapeHtml(meal.meal_type)}</span>
+                      <div class="dish-name">${escapeHtml(meal.dish_name)}</div>
+                    </div>
+                    <button class="del-btn" data-del-meal="${meal.id}" title="Удалить блюдо">×</button>
+                  </div>
+                  ${ingsHtml}
+                  <button type="button" class="quick-ing-btn" data-open-quick="${meal.id}">+ ингредиент</button>
+                  <div class="quick-ing-form" id="quickForm-${meal.id}">
+                    <input type="text" id="qName-${meal.id}" placeholder="Ингредиент" />
+                    <input type="text" id="qAmt-${meal.id}" placeholder="Кол-во" />
+                    <button type="button" data-save-quick="${meal.id}">Ок</button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<div class="meal-empty">Блюда пока не добавлены</div>`;
+
+        return `
+          <div class="meal-day-card ${isToday ? 'today-card' : ''}">
+            <div class="meal-day-head">
+              <div>
+                <span class="meal-day-title">${dayName}</span>
+                <span class="meal-day-date">${dObj.getDate()} ${MONTHS_SHORT[dObj.getMonth()]}</span>
+              </div>
+              <button type="button" class="mini-add-btn" data-add-day="${dayNum}">+ Блюдо</button>
+            </div>
+            ${dishesHtml}
+          </div>
+        `;
+      }).join('');
+
+      // Кнопки "+ Блюдо" у конкретного дня
+      daysContainer.querySelectorAll('[data-add-day]').forEach(btn => {
+        btn.onclick = () => {
+          const form = document.getElementById('mealForm');
+          document.getElementById('mealDay').value = btn.dataset.addDay;
+          resetIngredientRows();
+          form.classList.add('open');
+          form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          document.getElementById('mealDishName').focus();
+        };
+      });
+
+      // Переключение чекбоксов ингредиентов (и в блюде, и в общем списке)
+      document.querySelectorAll('.dish-ing-check, .shop-ing-check').forEach(chk => {
+        chk.onchange = async () => {
+          const mealId = Number(chk.dataset.mealId);
+          const ingIdx = Number(chk.dataset.ingIdx);
+          await toggleMealIngredient(mealId, ingIdx, chk.checked);
+        };
+      });
+
+      // Быстрое добавление ингредиента в существующее блюдо
+      daysContainer.querySelectorAll('[data-open-quick]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.openQuick;
+          const qForm = document.getElementById(`quickForm-${id}`);
+          qForm.classList.toggle('open');
+          if (qForm.classList.contains('open')) {
+            document.getElementById(`qName-${id}`).focus();
+          }
+        };
+      });
+
+      daysContainer.querySelectorAll('[data-save-quick]').forEach(btn => {
+        btn.onclick = async () => {
+          const mealId = Number(btn.dataset.saveQuick);
+          const nameInput = document.getElementById(`qName-${mealId}`);
+          const amtInput = document.getElementById(`qAmt-${mealId}`);
+          const name = nameInput.value.trim();
+          const amount = amtInput.value.trim();
+          if (!name) return;
+
+          btn.disabled = true;
+          await appendMealIngredient(mealId, name, amount);
+        };
+      });
+
+      // Удаление блюда
+      daysContainer.querySelectorAll('[data-del-meal]').forEach(btn => {
+        btn.onclick = () => {
+          const id = Number(btn.dataset.delMeal);
+          const remove = async () => {
+            await sb.from('meals').delete().eq('id', id);
+            loadWeekMeals();
+          };
+          if (tg?.showConfirm && tg.isVersionAtLeast?.('6.2')) {
+            tg.showConfirm('Удалить это блюдо из рациона?', ok => { if (ok) remove(); });
+          } else if (confirm('Удалить это блюдо из рациона?')) {
+            remove();
+          }
+        };
+      });
+    }
+
+    async function handleAddMeal(e) {
+      e.preventDefault();
+      const dayOfWeek = Number(document.getElementById('mealDay').value);
+      const mealType = document.getElementById('mealType').value;
+      const dishName = document.getElementById('mealDishName').value.trim();
+      if (!dishName) return;
+
+      const ingredients = [];
+      document.querySelectorAll('#ingRowsContainer .ing-input-row').forEach(row => {
+        const name = row.querySelector('.ing-name-input').value.trim();
+        const amount = row.querySelector('.ing-amt-input').value.trim();
+        if (name) {
+          ingredients.push({ name, amount, bought: false });
+        }
+      });
+
+      const saveBtn = document.getElementById('saveMealBtn');
+      saveBtn.disabled = true;
+
+      const { error } = await sb.from('meals').insert({
+        author_id: currentUser.telegram_id,
+        week_start: dateObjToStr(viewWeekStart),
+        day_of_week: dayOfWeek,
+        meal_type: mealType,
+        dish_name: dishName,
+        ingredients
+      });
+
+      saveBtn.disabled = false;
+
+      if (!error) {
+        document.getElementById('mealDishName').value = '';
+        document.getElementById('mealForm').classList.remove('open');
+        loadWeekMeals();
+      }
+    }
+
+    async function toggleMealIngredient(mealId, ingIdx, isBought) {
+      const meal = weekMeals.find(m => Number(m.id) === mealId);
+      if (!meal || !Array.isArray(meal.ingredients) || !meal.ingredients[ingIdx]) return;
+
+      const updated = meal.ingredients.map((item, idx) =>
+        idx === ingIdx ? { ...item, bought: isBought } : item
+      );
+
+      meal.ingredients = updated;
+      renderMeals();
+
+      await sb.from('meals').update({ ingredients: updated }).eq('id', mealId);
+    }
+
+    async function appendMealIngredient(mealId, name, amount) {
+      const meal = weekMeals.find(m => Number(m.id) === mealId);
+      if (!meal) return;
+
+      const currentIngs = Array.isArray(meal.ingredients) ? meal.ingredients : [];
+      const updated = [...currentIngs, { name, amount, bought: false }];
+
+      await sb.from('meals').update({ ingredients: updated }).eq('id', mealId);
+      await loadWeekMeals();
+    }
+
     /* ================= ФИНАНСЫ ================= */
 
     function renderFinanceShell() {
@@ -865,13 +1347,12 @@
         document.getElementById('expNote').value = '';
         document.getElementById('expenseForm').classList.remove('open');
 
-        // Если дату траты выбрали в другом месяце — переключаем экран на него
         const [ey, em] = (expenseDate || selectedDate).split('-').map(Number);
         if (ey !== viewYear || (em - 1) !== viewMonth) {
           viewYear = ey;
           viewMonth = em - 1;
           selectedDate = expenseDate;
-          document.getElementById('monthTitle').textContent = `${MONTHS[viewMonth]} ${viewYear}`;
+          document.getElementById('periodTitle').textContent = `${MONTHS[viewMonth]} ${viewYear}`;
         }
         loadMonthExpenses();
       }
