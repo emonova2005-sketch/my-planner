@@ -28,7 +28,6 @@
       justify-content: center; text-align: center; gap: 10px; color: var(--hint); padding: 20px;
     }
     .center-msg strong { color: var(--text); font-size: 18px; }
-    .id-badge { background: var(--sec-bg); color: var(--text); padding: 6px 12px; border-radius: 8px; font-family: monospace; font-size: 14px; }
 
     /* Главное меню */
     .menu-screen {
@@ -57,16 +56,65 @@
     }
     .menu-badge.empty-badge { background: var(--bg); color: var(--hint); font-weight: 500; }
 
-    /* Шапка и вкладки */
+    /* Экран создания / входа в семейную группу */
+    .family-setup { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+    .setup-card {
+      background: var(--sec-bg); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .setup-card h3 { font-size: 16px; font-weight: 700; }
+    .setup-card p { font-size: 13px; color: var(--hint); line-height: 1.4; }
+    .setup-card input {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px; font-size: 14px;
+    }
+    .code-input { text-transform: uppercase; letter-spacing: 2px; font-weight: 700; text-align: center; font-size: 16px !important; }
+    .primary-btn {
+      width: 100%; background: var(--btn); color: var(--btn-text); border: none;
+      border-radius: 11px; padding: 11px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .secondary-btn {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Шапка и панель группы */
     .mode-bar {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
     }
     .back-btn {
       background: var(--sec-bg); color: var(--text); border: none; padding: 7px 12px;
-      border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+      border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    }
+    .group-btn {
+      background: var(--sec-bg); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 11px; border-radius: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .mode-pill { font-size: 13px; font-weight: 600; color: var(--hint); }
+
+    .group-drawer {
+      background: var(--sec-bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 14px; display: none; flex-direction: column; gap: 12px;
+    }
+    .group-drawer.open { display: flex; }
+    .invite-box {
+      background: var(--bg); border-radius: 11px; padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .invite-label { font-size: 12px; color: var(--hint); }
+    .invite-code { font-family: monospace; font-size: 18px; font-weight: 800; letter-spacing: 2px; }
+    .invite-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .members-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .member-chip {
+      background: var(--bg); padding: 5px 10px; border-radius: 999px;
+      font-size: 13px; display: flex; align-items: center; gap: 6px;
+    }
+    .danger-link {
+      background: none; border: none; color: var(--red); font-size: 12.5px;
+      font-weight: 600; cursor: pointer; align-self: flex-start; padding-top: 2px;
+    }
 
     .tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
@@ -368,6 +416,7 @@
   <script>
     const SUPABASE_URL = 'https://ogwzwaqgpxpazjytsqss.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_1dVS2Qd_C95HOvsB8lx90g_6sgE8EQ3';
+    const BOT_URL = 'https://t.me/planer211221_bot';
 
     const tg = window.Telegram?.WebApp;
     if (tg) {
@@ -375,6 +424,7 @@
       tg.expand();
     }
 
+    const COLOR_PALETTE = ['#e11d48', '#2563eb', '#16a34a', '#9333ea', '#ea580c', '#0891b2', '#db2777'];
     const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
     const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
     const MONTHS_SHORT = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
@@ -450,8 +500,9 @@
     let selectedDate = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
     let viewWeekStart = getMonday(today);
 
-    let usersMap = {};
     let currentUser = null;
+    let currentFamily = null;
+    let familyMembersMap = {};
     let currentMode = null; // null = меню, 'personal' = личный, 'family' = семейный
     let personalTab = 'calendar'; // 'calendar' | 'finance' | 'prices'
     let familyTab = 'calendar';   // 'calendar' | 'meals' | 'prices'
@@ -462,6 +513,7 @@
     let priceItems = [];
     let priceSearchQuery = '';
     let shoppingListOpen = false;
+    let groupDrawerOpen = false;
 
     function toDateStr(y, m, d) {
       return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -531,6 +583,15 @@
       return !isNaN(num) && num > 0 ? Math.round(num * 100) / 100 : null;
     }
 
+    function generateInviteCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
     async function init() {
       const tgUser = tg?.initDataUnsafe?.user;
       if (!tgUser?.id) {
@@ -538,25 +599,47 @@
         return;
       }
 
-      const { data: users, error } = await sb.from('users').select('*').eq('is_allowed', true);
+      // Ищем пользователя или автоматически регистрируем нового
+      let { data: existingUser, error } = await sb
+        .from('users')
+        .select('*')
+        .eq('telegram_id', tgUser.id)
+        .maybeSingle();
+
       if (error) {
         app.innerHTML = `<div class="center-msg"><strong>Ошибка подключения к базе</strong><p>${escapeHtml(error.message)}</p></div>`;
         return;
       }
 
-      usersMap = {};
-      (users || []).forEach(u => { usersMap[Number(u.telegram_id)] = u; });
-      currentUser = usersMap[Number(tgUser.id)];
+      if (!existingUser) {
+        const displayName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ').trim() || 'Участник';
+        const pickColor = COLOR_PALETTE[Math.abs(Number(tgUser.id)) % COLOR_PALETTE.length];
+        const { data: created, error: insErr } = await sb
+          .from('users')
+          .insert({
+            telegram_id: tgUser.id,
+            name: displayName,
+            color: pickColor,
+            is_allowed: true,
+            family_id: null
+          })
+          .select()
+          .single();
 
-      if (!currentUser) {
-        app.innerHTML = `
-          <div class="center-msg">
-            <strong>Доступ закрыт</strong>
-            <p>Вашего аккаунта пока нет в списке участников.</p>
-            <div class="id-badge">ID: ${escapeHtml(tgUser.id)}</div>
-          </div>`;
+        if (insErr) {
+          app.innerHTML = `<div class="center-msg"><strong>Ошибка регистрации</strong><p>${escapeHtml(insErr.message)}</p></div>`;
+          return;
+        }
+        existingUser = created;
+      }
+
+      if (!existingUser.is_allowed) {
+        app.innerHTML = `<div class="center-msg"><strong>Доступ ограничен</strong><p>Обратитесь к создателю планера.</p></div>`;
         return;
       }
+
+      currentUser = existingUser;
+      await refreshFamilyContext();
 
       if (tg?.BackButton) {
         tg.BackButton.onClick(() => {
@@ -582,14 +665,47 @@
             loadPriceItems();
           }
         })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, async () => {
+          if (currentUser?.family_id) {
+            await refreshFamilyContext();
+            if (currentMode === 'family') renderPlannerScreen();
+          }
+        })
         .subscribe();
 
       showMenu();
     }
 
+    async function refreshFamilyContext() {
+      familyMembersMap = { [Number(currentUser.telegram_id)]: currentUser };
+      currentFamily = null;
+
+      if (!currentUser.family_id) return;
+
+      const [{ data: fam }, { data: members }] = await Promise.all([
+        sb.from('families').select('*').eq('id', currentUser.family_id).maybeSingle(),
+        sb.from('users').select('*').eq('family_id', currentUser.family_id)
+      ]);
+
+      if (!fam) {
+        currentUser.family_id = null;
+        return;
+      }
+
+      currentFamily = fam;
+      (members || []).forEach(m => {
+        familyMembersMap[Number(m.telegram_id)] = m;
+      });
+    }
+
     function showMenu() {
       currentMode = null;
+      groupDrawerOpen = false;
       if (tg?.BackButton) tg.BackButton.hide();
+
+      const famDesc = currentFamily
+        ? `${escapeHtml(currentFamily.name)} • календарь, рацион и цены`
+        : 'Создайте свою группу или войдите по коду приглашения';
 
       app.innerHTML = `
         <div class="menu-screen">
@@ -602,7 +718,7 @@
             <div class="menu-icon">👤</div>
             <div class="menu-info">
               <div class="menu-card-title">Личный планер</div>
-              <div class="menu-card-desc">Личный календарь, траты за месяц и ваши цены</div>
+              <div class="menu-card-desc">Только ваши задачи, траты за месяц и цены</div>
             </div>
             <span class="menu-badge empty-badge" id="personalBadge">...</span>
           </button>
@@ -611,7 +727,7 @@
             <div class="menu-icon">🏠</div>
             <div class="menu-info">
               <div class="menu-card-title">Семейный планер</div>
-              <div class="menu-card-desc">Общий календарь, рацион на неделю и цены в магазинах</div>
+              <div class="menu-card-desc">${famDesc}</div>
             </div>
             <span class="menu-badge empty-badge" id="familyBadge">...</span>
           </button>
@@ -626,27 +742,41 @@
 
     async function updateMenuBadges() {
       const todayStr = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
-      const { data } = await sb
-        .from('tasks')
-        .select('is_shared, author_id')
-        .eq('task_date', todayStr)
-        .eq('is_done', false);
-
-      if (currentMode !== null || !data) return;
-
-      const personalCount = data.filter(t => !t.is_shared && Number(t.author_id) === Number(currentUser.telegram_id)).length;
-      const familyCount = data.filter(t => t.is_shared).length;
-
       const pBadge = document.getElementById('personalBadge');
       const fBadge = document.getElementById('familyBadge');
 
-      if (pBadge) {
-        pBadge.textContent = personalCount ? `Сегодня: ${personalCount}` : 'Пусто';
-        pBadge.classList.toggle('empty-badge', personalCount === 0);
+      const { data: pData } = await sb
+        .from('tasks')
+        .select('id')
+        .eq('is_shared', false)
+        .eq('author_id', currentUser.telegram_id)
+        .eq('task_date', todayStr)
+        .eq('is_done', false);
+
+      if (currentMode === null && pBadge && pData) {
+        pBadge.textContent = pData.length ? `Сегодня: ${pData.length}` : 'Пусто';
+        pBadge.classList.toggle('empty-badge', pData.length === 0);
       }
-      if (fBadge) {
-        fBadge.textContent = familyCount ? `Сегодня: ${familyCount}` : 'Пусто';
-        fBadge.classList.toggle('empty-badge', familyCount === 0);
+
+      if (!currentUser.family_id) {
+        if (currentMode === null && fBadge) {
+          fBadge.textContent = 'Создать / Войти';
+          fBadge.classList.remove('empty-badge');
+        }
+        return;
+      }
+
+      const { data: fData } = await sb
+        .from('tasks')
+        .select('id')
+        .eq('is_shared', true)
+        .eq('family_id', currentUser.family_id)
+        .eq('task_date', todayStr)
+        .eq('is_done', false);
+
+      if (currentMode === null && fBadge && fData) {
+        fBadge.textContent = fData.length ? `Сегодня: ${fData.length}` : 'Пусто';
+        fBadge.classList.toggle('empty-badge', fData.length === 0);
       }
     }
 
@@ -666,6 +796,13 @@
 
     async function renderPlannerScreen() {
       const isFamily = currentMode === 'family';
+
+      // Если выбран семейный планер, но пользователь ещё не создал и не вступил в группу
+      if (isFamily && !currentUser.family_id) {
+        renderFamilySetupScreen();
+        return;
+      }
+
       const activeTab = isFamily ? familyTab : personalTab;
       const isMeals = isFamily && activeTab === 'meals';
       const isFinance = !isFamily && activeTab === 'finance';
@@ -687,6 +824,39 @@
           </div>
         `;
 
+      const rightHeaderHtml = isFamily
+        ? `<button class="group-btn" id="toggleGroupBtn">👥 Группа / Код</button>`
+        : `<span class="mode-pill">👤 Личный планер</span>`;
+
+      const membersChipsHtml = isFamily
+        ? Object.values(familyMembersMap).map(m => `
+            <div class="member-chip">
+              <span class="dot" style="background:${escapeHtml(m.color)}"></span>
+              <span>${escapeHtml(m.name)}</span>
+            </div>
+          `).join('')
+        : '';
+
+      const groupDrawerHtml = isFamily && currentFamily ? `
+        <div class="group-drawer ${groupDrawerOpen ? 'open' : ''}" id="groupDrawer">
+          <div class="invite-box">
+            <div>
+              <div class="invite-label">Код приглашения в «${escapeHtml(currentFamily.name)}»</div>
+              <div class="invite-code">${escapeHtml(currentFamily.invite_code)}</div>
+            </div>
+          </div>
+          <div class="invite-actions">
+            <button type="button" class="secondary-btn" id="copyCodeBtn">📋 Скопировать код</button>
+            <button type="button" class="primary-btn" id="shareInviteBtn">✈️ Пригласить</button>
+          </div>
+          <div>
+            <div class="invite-label" style="margin-bottom:6px">Участники:</div>
+            <div class="members-list">${membersChipsHtml}</div>
+          </div>
+          <button type="button" class="danger-link" id="leaveFamilyBtn">Выйти из этой группы</button>
+        </div>
+      ` : '';
+
       const periodLabel = isMeals ? formatWeekRange(viewWeekStart) : `${MONTHS[viewMonth]} ${viewYear}`;
       const periodBarHtml = isPrices ? '' : `
         <div class="top-bar">
@@ -699,14 +869,58 @@
       app.innerHTML = `
         <div class="mode-bar">
           <button class="back-btn" id="backToMenuBtn">← Меню</button>
-          <span class="mode-pill">${isFamily ? '🏠 Семейный планер' : '👤 Личный планер'}</span>
+          ${rightHeaderHtml}
         </div>
+        ${groupDrawerHtml}
         ${tabsHtml}
         ${periodBarHtml}
         <div id="tabContent"></div>
       `;
 
       document.getElementById('backToMenuBtn').onclick = showMenu;
+
+      if (isFamily && currentFamily) {
+        document.getElementById('toggleGroupBtn').onclick = () => {
+          groupDrawerOpen = !groupDrawerOpen;
+          document.getElementById('groupDrawer').classList.toggle('open', groupDrawerOpen);
+        };
+        document.getElementById('copyCodeBtn').onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(currentFamily.invite_code);
+            document.getElementById('copyCodeBtn').textContent = '✓ Скопировано';
+            setTimeout(() => {
+              const b = document.getElementById('copyCodeBtn');
+              if (b) b.textContent = '📋 Скопировать код';
+            }, 2000);
+          } catch {
+            alert(`Код приглашения: ${currentFamily.invite_code}`);
+          }
+        };
+        document.getElementById('shareInviteBtn').onclick = () => {
+          const shareText = `Привет! Присоединяйся к нашему семейному планеру в боте. Открой «Семейный планер» → «Войти по коду» и введи код: ${currentFamily.invite_code}`;
+          const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(BOT_URL)}&text=${encodeURIComponent(shareText)}`;
+          if (tg?.openTelegramLink) {
+            tg.openTelegramLink(shareUrl);
+          } else {
+            window.open(shareUrl, '_blank');
+          }
+        };
+        document.getElementById('leaveFamilyBtn').onclick = () => {
+          const doLeave = async () => {
+            await sb.from('users').update({ family_id: null }).eq('telegram_id', currentUser.telegram_id);
+            currentUser.family_id = null;
+            currentFamily = null;
+            groupDrawerOpen = false;
+            renderPlannerScreen();
+          };
+          if (tg?.showConfirm && tg.isVersionAtLeast?.('6.2')) {
+            tg.showConfirm('Выйти из текущей семейной группы? Данные группы останутся у остальных участников.', ok => { if (ok) doLeave(); });
+          } else if (confirm('Выйти из текущей семейной группы?')) {
+            doLeave();
+          }
+        };
+      }
+
       if (!isPrices) {
         document.getElementById('prevPeriod').onclick = () => changePeriod(-1);
         document.getElementById('nextPeriod').onclick = () => changePeriod(1);
@@ -763,6 +977,98 @@
       }
     }
 
+    function renderFamilySetupScreen() {
+      app.innerHTML = `
+        <div class="mode-bar">
+          <button class="back-btn" id="backToMenuBtn">← Меню</button>
+          <span class="mode-pill">🏠 Семейный планер</span>
+        </div>
+
+        <div class="family-setup">
+          <div class="setup-card">
+            <h3>Создать свой семейный планер</h3>
+            <p>Создайте отдельное пространство для себя и близкого человека. Вы получите код приглашения, чтобы добавить партнёра.</p>
+            <input type="text" id="newFamilyName" placeholder="Название (например, Наш планер)" value="Наш планер" />
+            <button type="button" class="primary-btn" id="createFamilyBtn">Создать и получить код</button>
+          </div>
+
+          <div class="setup-card">
+            <h3>У меня уже есть код приглашения</h3>
+            <p>Если ваш партнёр или подруга уже создали семейный планер, введите 6-значный код ниже.</p>
+            <input type="text" class="code-input" id="joinCodeInput" maxlength="6" placeholder="КОД ИЗ 6 СИМВОЛОВ" />
+            <button type="button" class="secondary-btn" id="joinFamilyBtn">Присоединиться по коду</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('backToMenuBtn').onclick = showMenu;
+
+      document.getElementById('createFamilyBtn').onclick = async () => {
+        const btn = document.getElementById('createFamilyBtn');
+        const name = document.getElementById('newFamilyName').value.trim() || 'Семейный планер';
+        btn.disabled = true;
+
+        const inviteCode = generateInviteCode();
+        const { data: fam, error } = await sb
+          .from('families')
+          .insert({ name, invite_code: inviteCode, owner_id: currentUser.telegram_id })
+          .select()
+          .single();
+
+        if (error || !fam) {
+          btn.disabled = false;
+          alert('Не удалось создать группу, попробуйте ещё раз');
+          return;
+        }
+
+        await sb.from('users').update({ family_id: fam.id }).eq('telegram_id', currentUser.telegram_id);
+        currentUser.family_id = fam.id;
+        await refreshFamilyContext();
+        groupDrawerOpen = true; // Сразу открываем панель с кодом приглашения
+        await renderPlannerScreen();
+      };
+
+      document.getElementById('joinFamilyBtn').onclick = async () => {
+        const btn = document.getElementById('joinFamilyBtn');
+        const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+        if (code.length < 4) {
+          alert('Введите код приглашения');
+          return;
+        }
+
+        btn.disabled = true;
+        const { data: fam } = await sb
+          .from('families')
+          .select('*')
+          .eq('invite_code', code)
+          .maybeSingle();
+
+        if (!fam) {
+          btn.disabled = false;
+          alert('Группа с таким кодом не найдена. Проверьте буквы и цифры.');
+          return;
+        }
+
+        // Проверяем, чтобы цвет точки не совпал с уже состоящим участником
+        const { data: existingMembers } = await sb.from('users').select('color').eq('family_id', fam.id);
+        const usedColors = new Set((existingMembers || []).map(m => m.color));
+        let newColor = currentUser.color;
+        if (usedColors.has(newColor)) {
+          newColor = COLOR_PALETTE.find(c => !usedColors.has(c)) || newColor;
+        }
+
+        await sb
+          .from('users')
+          .update({ family_id: fam.id, color: newColor })
+          .eq('telegram_id', currentUser.telegram_id);
+
+        currentUser.family_id = fam.id;
+        currentUser.color = newColor;
+        await refreshFamilyContext();
+        await renderPlannerScreen();
+      };
+    }
+
     async function changePeriod(delta) {
       const periodEl = document.getElementById('periodTitle');
 
@@ -799,7 +1105,7 @@
     function renderCalendarShell() {
       const isFamily = currentMode === 'family';
       const legendHtml = isFamily
-        ? `<div class="legend">` + Object.values(usersMap).map(u => `
+        ? `<div class="legend">` + Object.values(familyMembersMap).map(u => `
             <div class="legend-item">
               <span class="dot" style="background:${escapeHtml(u.color)}"></span>
               <span>${escapeHtml(u.name)}</span>
@@ -852,7 +1158,8 @@
 
       let query = sb.from('tasks').select('*').gte('task_date', start).lte('task_date', end);
       if (currentMode === 'family') {
-        query = query.eq('is_shared', true);
+        if (!currentUser.family_id) return;
+        query = query.eq('is_shared', true).eq('family_id', currentUser.family_id);
       } else {
         query = query.eq('is_shared', false).eq('author_id', currentUser.telegram_id);
       }
@@ -881,7 +1188,7 @@
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = toDateStr(viewYear, viewMonth, d);
         const dayTasks = monthTasks.filter(t => t.task_date === dateStr);
-        const colors = [...new Set(dayTasks.map(t => usersMap[Number(t.author_id)]?.color || '#3b82f6'))].slice(0, 4);
+        const colors = [...new Set(dayTasks.map(t => familyMembersMap[Number(t.author_id)]?.color || '#3b82f6'))].slice(0, 4);
 
         const cell = document.createElement('div');
         cell.className = 'day' + (dateStr === todayStr ? ' today' : '') + (dateStr === selectedDate ? ' selected' : '');
@@ -925,7 +1232,7 @@
       }
 
       list.innerHTML = tasks.map(t => {
-        const author = usersMap[Number(t.author_id)] || { name: 'Участник', color: '#3b82f6' };
+        const author = familyMembersMap[Number(t.author_id)] || { name: 'Участник', color: '#3b82f6' };
         const timeStr = t.task_time ? `🕒 ${t.task_time.slice(0, 5)}` : '';
         const canDelete = Number(t.author_id) === Number(currentUser.telegram_id);
 
@@ -978,16 +1285,18 @@
       const notes = document.getElementById('taskNotes').value.trim();
       if (!title) return;
 
+      const isFamily = currentMode === 'family';
       const saveBtn = document.getElementById('saveTaskBtn');
       saveBtn.disabled = true;
 
       const { error } = await sb.from('tasks').insert({
         author_id: currentUser.telegram_id,
+        family_id: isFamily ? currentUser.family_id : null,
         title,
         notes: notes || null,
         task_date: selectedDate,
         task_time: timeVal || null,
-        is_shared: currentMode === 'family'
+        is_shared: isFamily
       });
 
       saveBtn.disabled = false;
@@ -1090,12 +1399,13 @@
     }
 
     async function loadWeekMeals() {
-      if (currentMode !== 'family' || familyTab !== 'meals') return;
+      if (currentMode !== 'family' || familyTab !== 'meals' || !currentUser.family_id) return;
       const weekStr = dateObjToStr(viewWeekStart);
 
       const { data, error } = await sb
         .from('meals')
         .select('*')
+        .eq('family_id', currentUser.family_id)
         .eq('week_start', weekStr)
         .order('day_of_week', { ascending: true })
         .order('id', { ascending: true });
@@ -1269,7 +1579,7 @@
       const dayOfWeek = Number(document.getElementById('mealDay').value);
       const mealType = document.getElementById('mealType').value;
       const dishName = document.getElementById('mealDishName').value.trim();
-      if (!dishName) return;
+      if (!dishName || !currentUser.family_id) return;
 
       const ingredients = [];
       document.querySelectorAll('#ingRowsContainer .ing-input-row').forEach(row => {
@@ -1285,6 +1595,7 @@
 
       const { error } = await sb.from('meals').insert({
         author_id: currentUser.telegram_id,
+        family_id: currentUser.family_id,
         week_start: dateObjToStr(viewWeekStart),
         day_of_week: dayOfWeek,
         meal_type: mealType,
@@ -1594,7 +1905,8 @@
 
       let query = sb.from('price_items').select('*').order('id', { ascending: false });
       if (isFamily) {
-        query = query.eq('is_shared', true);
+        if (!currentUser.family_id) return;
+        query = query.eq('is_shared', true).eq('family_id', currentUser.family_id);
       } else {
         query = query.eq('is_shared', false).eq('author_id', currentUser.telegram_id);
       }
@@ -1712,7 +2024,6 @@
         `;
       }).join('');
 
-      // Открытие внешних ссылок в Telegram
       listEl.querySelectorAll('[data-ext-url]').forEach(link => {
         link.onclick = (e) => {
           if (tg?.openLink) {
@@ -1722,7 +2033,6 @@
         };
       });
 
-      // Открытие инлайн-редактора цены
       listEl.querySelectorAll('[data-edit-offer]').forEach(btn => {
         btn.onclick = () => {
           const [itemId, idx] = btn.dataset.editOffer.split(':');
@@ -1758,7 +2068,6 @@
         };
       });
 
-      // Удаление магазина из карточки товара
       listEl.querySelectorAll('[data-del-offer]').forEach(btn => {
         btn.onclick = async () => {
           const [itemIdStr, idxStr] = btn.dataset.delOffer.split(':');
@@ -1766,7 +2075,6 @@
         };
       });
 
-      // Добавление нового магазина в существующую карточку
       listEl.querySelectorAll('[data-open-store]').forEach(btn => {
         btn.onclick = () => {
           const id = btn.dataset.openStore;
@@ -1800,7 +2108,6 @@
         };
       });
 
-      // Удаление всего товара
       listEl.querySelectorAll('[data-del-price]').forEach(btn => {
         btn.onclick = () => {
           const id = Number(btn.dataset.delPrice);
@@ -1823,6 +2130,7 @@
       const unit = document.getElementById('priceUnit').value.trim();
       if (!title) return;
 
+      const isFamily = currentMode === 'family';
       const todayStr = dateObjToStr(new Date());
       const offers = [];
       document.querySelectorAll('#offerRowsContainer .offer-builder-block').forEach(block => {
@@ -1845,7 +2153,8 @@
 
       const { error } = await sb.from('price_items').insert({
         author_id: currentUser.telegram_id,
-        is_shared: currentMode === 'family',
+        family_id: isFamily ? currentUser.family_id : null,
+        is_shared: isFamily,
         title,
         unit: unit || null,
         offers
