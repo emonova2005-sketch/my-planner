@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Общий планер</title>
+  <title>Планер</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -26,6 +26,48 @@
     }
     .center-msg strong { color: var(--text); font-size: 18px; }
     .id-badge { background: var(--sec-bg); color: var(--text); padding: 6px 12px; border-radius: 8px; font-family: monospace; font-size: 14px; }
+
+    /* Главное меню */
+    .menu-screen {
+      min-height: 78vh; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 6px 2px;
+    }
+    .menu-header { margin-bottom: 6px; }
+    .menu-greeting { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    .menu-subtitle { font-size: 14px; color: var(--hint); }
+
+    .menu-card {
+      background: var(--sec-bg); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; display: flex; align-items: center; gap: 14px; text-align: left;
+      color: var(--text); cursor: pointer; width: 100%; transition: transform 0.12s ease;
+    }
+    .menu-card:active { transform: scale(0.98); }
+    .menu-icon {
+      width: 48px; height: 48px; border-radius: 14px; background: var(--bg);
+      display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;
+    }
+    .menu-info { flex: 1; min-width: 0; }
+    .menu-card-title { font-size: 17px; font-weight: 700; margin-bottom: 3px; }
+    .menu-card-desc { font-size: 13px; color: var(--hint); line-height: 1.35; }
+    .menu-badge {
+      background: var(--btn); color: var(--btn-text); font-size: 12px; font-weight: 700;
+      padding: 4px 9px; border-radius: 999px; flex-shrink: 0;
+    }
+    .menu-badge.empty-badge {
+      background: var(--bg); color: var(--hint); font-weight: 500;
+    }
+
+    /* Шапка внутри планера */
+    .mode-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .back-btn {
+      background: var(--sec-bg); color: var(--text); border: none; padding: 7px 12px;
+      border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .mode-pill {
+      font-size: 13px; font-weight: 600; color: var(--hint);
+    }
 
     .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .month-title { font-size: 18px; font-weight: 700; text-transform: capitalize; }
@@ -122,6 +164,7 @@
 
     let usersMap = {};
     let currentUser = null;
+    let currentMode = null; // null = главное меню, 'personal' = личный, 'family' = семейный
     let monthTasks = [];
 
     function toDateStr(y, m, d) {
@@ -161,31 +204,123 @@
         return;
       }
 
-      renderShell();
-      await loadMonthTasks();
+      if (tg?.BackButton) {
+        tg.BackButton.onClick(() => {
+          if (currentMode !== null) {
+            showMenu();
+          }
+        });
+      }
 
       sb.channel('tasks-realtime')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, () => {
-          loadMonthTasks();
+          if (currentMode === null) {
+            updateMenuBadges();
+          } else {
+            loadMonthTasks();
+          }
         })
         .subscribe();
+
+      showMenu();
+    }
+
+    function showMenu() {
+      currentMode = null;
+      if (tg?.BackButton) tg.BackButton.hide();
+
+      app.innerHTML = `
+        <div class="menu-screen">
+          <div class="menu-header">
+            <div class="menu-greeting">Привет, ${escapeHtml(currentUser.name)}!</div>
+            <div class="menu-subtitle">Выберите, какой планер открыть</div>
+          </div>
+
+          <button class="menu-card" id="openPersonalBtn">
+            <div class="menu-icon">👤</div>
+            <div class="menu-info">
+              <div class="menu-card-title">Личный планер</div>
+              <div class="menu-card-desc">Только ваши личные дела, списки и заметки</div>
+            </div>
+            <span class="menu-badge empty-badge" id="personalBadge">...</span>
+          </button>
+
+          <button class="menu-card" id="openFamilyBtn">
+            <div class="menu-icon">🏠</div>
+            <div class="menu-info">
+              <div class="menu-card-title">Семейный планер</div>
+              <div class="menu-card-desc">Общие планы, встречи и дела на месяц</div>
+            </div>
+            <span class="menu-badge empty-badge" id="familyBadge">...</span>
+          </button>
+        </div>
+      `;
+
+      document.getElementById('openPersonalBtn').onclick = () => openPlanner('personal');
+      document.getElementById('openFamilyBtn').onclick = () => openPlanner('family');
+
+      updateMenuBadges();
+    }
+
+    async function updateMenuBadges() {
+      const todayStr = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
+      const { data } = await sb
+        .from('tasks')
+        .select('is_shared, author_id')
+        .eq('task_date', todayStr)
+        .eq('is_done', false);
+
+      if (currentMode !== null || !data) return;
+
+      const personalCount = data.filter(t => !t.is_shared && Number(t.author_id) === Number(currentUser.telegram_id)).length;
+      const familyCount = data.filter(t => t.is_shared).length;
+
+      const pBadge = document.getElementById('personalBadge');
+      const fBadge = document.getElementById('familyBadge');
+
+      if (pBadge) {
+        pBadge.textContent = personalCount ? `Сегодня: ${personalCount}` : 'Пусто';
+        pBadge.classList.toggle('empty-badge', personalCount === 0);
+      }
+      if (fBadge) {
+        fBadge.textContent = familyCount ? `Сегодня: ${familyCount}` : 'Пусто';
+        fBadge.classList.toggle('empty-badge', familyCount === 0);
+      }
+    }
+
+    async function openPlanner(mode) {
+      currentMode = mode;
+      viewYear = today.getFullYear();
+      viewMonth = today.getMonth();
+      selectedDate = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
+
+      if (tg?.BackButton) tg.BackButton.show();
+      renderShell();
+      await loadMonthTasks();
     }
 
     function renderShell() {
-      const legendHtml = Object.values(usersMap).map(u => `
-        <div class="legend-item">
-          <span class="dot" style="background:${escapeHtml(u.color)}"></span>
-          <span>${escapeHtml(u.name)}</span>
-        </div>
-      `).join('');
+      const isFamily = currentMode === 'family';
+      const legendHtml = isFamily
+        ? `<div class="legend">` + Object.values(usersMap).map(u => `
+            <div class="legend-item">
+              <span class="dot" style="background:${escapeHtml(u.color)}"></span>
+              <span>${escapeHtml(u.name)}</span>
+            </div>
+          `).join('') + `</div>`
+        : '';
 
       app.innerHTML = `
+        <div class="mode-bar">
+          <button class="back-btn" id="backToMenuBtn">← Меню</button>
+          <span class="mode-pill">${isFamily ? '🏠 Семейный планер' : '👤 Личный планер'}</span>
+        </div>
         <div class="top-bar">
           <button class="nav-btn" id="prevMonth">‹</button>
           <div class="month-title" id="monthTitle"></div>
           <button class="nav-btn" id="nextMonth">›</button>
         </div>
-        <div class="legend">${legendHtml}</div>
+        ${legendHtml}
         <div class="calendar">
           <div class="weekdays">
             <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
@@ -203,18 +338,15 @@
             <input type="time" id="taskTime" style="width:auto" />
           </div>
           <textarea id="taskNotes" placeholder="Комментарий или детали..."></textarea>
-          <label class="form-row" style="justify-content:flex-start; cursor:pointer;">
-            <input type="checkbox" id="taskShared" checked />
-            <span>Видно всем участникам</span>
-          </label>
           <div class="form-actions">
             <button type="button" class="btn-cancel" id="cancelFormBtn">Отмена</button>
-            <button type="submit" class="btn-save">Сохранить</button>
+            <button type="submit" class="btn-save" id="saveTaskBtn">Сохранить</button>
           </div>
         </form>
         <div class="task-list" id="taskList"></div>
       `;
 
+      document.getElementById('backToMenuBtn').onclick = showMenu;
       document.getElementById('prevMonth').onclick = () => changeMonth(-1);
       document.getElementById('nextMonth').onclick = () => changeMonth(1);
       document.getElementById('toggleFormBtn').onclick = () => {
@@ -236,16 +368,25 @@
     }
 
     async function loadMonthTasks() {
+      if (currentMode === null) return;
+
       const start = toDateStr(viewYear, viewMonth, 1);
       const lastDay = new Date(viewYear, viewMonth + 1, 0).getDate();
       const end = toDateStr(viewYear, viewMonth, lastDay);
 
-      const { data, error } = await sb
+      let query = sb
         .from('tasks')
         .select('*')
         .gte('task_date', start)
-        .lte('task_date', end)
-        .or(`is_shared.eq.true,author_id.eq.${currentUser.telegram_id}`);
+        .lte('task_date', end);
+
+      if (currentMode === 'family') {
+        query = query.eq('is_shared', true);
+      } else {
+        query = query.eq('is_shared', false).eq('author_id', currentUser.telegram_id);
+      }
+
+      const { data, error } = await query;
 
       if (!error) {
         monthTasks = data || [];
@@ -293,6 +434,7 @@
       const [y, m, d] = selectedDate.split('-').map(Number);
       document.getElementById('selectedDayTitle').textContent = `${d} ${MONTHS_GEN[m - 1]}`;
 
+      const isFamily = currentMode === 'family';
       const list = document.getElementById('taskList');
       const tasks = monthTasks
         .filter(t => t.task_date === selectedDate)
@@ -312,8 +454,15 @@
       list.innerHTML = tasks.map(t => {
         const author = usersMap[Number(t.author_id)] || { name: 'Участник', color: '#3b82f6' };
         const timeStr = t.task_time ? `🕒 ${t.task_time.slice(0, 5)}` : '';
-        const privStr = t.is_shared ? '' : '🔒 Личная';
         const canDelete = Number(t.author_id) === Number(currentUser.telegram_id);
+
+        const metaParts = [];
+        if (isFamily) {
+          metaParts.push(`<span class="dot" style="background:${escapeHtml(author.color)}"></span><span>${escapeHtml(author.name)}</span>`);
+        }
+        if (timeStr) {
+          metaParts.push(`<span>${timeStr}</span>`);
+        }
 
         return `
           <div class="task-card ${t.is_done ? 'done' : ''}">
@@ -321,12 +470,7 @@
             <div class="task-body">
               <div class="task-title">${escapeHtml(t.title)}</div>
               ${t.notes ? `<div class="task-notes">${escapeHtml(t.notes)}</div>` : ''}
-              <div class="task-meta">
-                <span class="dot" style="background:${escapeHtml(author.color)}"></span>
-                <span>${escapeHtml(author.name)}</span>
-                ${timeStr ? `<span>${timeStr}</span>` : ''}
-                ${privStr ? `<span>${privStr}</span>` : ''}
-              </div>
+              ${metaParts.length ? `<div class="task-meta">${metaParts.join('')}</div>` : ''}
             </div>
             ${canDelete ? `<button class="del-btn" data-del="${t.id}" title="Удалить">×</button>` : ''}
           </div>
@@ -361,8 +505,10 @@
       const title = document.getElementById('taskTitle').value.trim();
       const timeVal = document.getElementById('taskTime').value;
       const notes = document.getElementById('taskNotes').value.trim();
-      const isShared = document.getElementById('taskShared').checked;
       if (!title) return;
+
+      const saveBtn = document.getElementById('saveTaskBtn');
+      saveBtn.disabled = true;
 
       const { error } = await sb.from('tasks').insert({
         author_id: currentUser.telegram_id,
@@ -370,12 +516,13 @@
         notes: notes || null,
         task_date: selectedDate,
         task_time: timeVal || null,
-        is_shared: isShared
+        is_shared: currentMode === 'family'
       });
+
+      saveBtn.disabled = false;
 
       if (!error) {
         document.getElementById('taskForm').reset();
-        document.getElementById('taskShared').checked = true;
         document.getElementById('taskForm').classList.remove('open');
         loadMonthTasks();
       }
