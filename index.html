@@ -15,6 +15,9 @@
       --btn: var(--tg-theme-button-color, #2563eb);
       --btn-text: var(--tg-theme-button-text-color, #ffffff);
       --border: rgba(128, 128, 128, 0.2);
+      --green: #16a34a;
+      --green-bg: rgba(22, 163, 74, 0.12);
+      --red: #dc2626;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -66,12 +69,13 @@
     .mode-pill { font-size: 13px; font-weight: 600; color: var(--hint); }
 
     .tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
       background: var(--sec-bg); padding: 4px; border-radius: 12px; margin-bottom: 14px;
     }
     .tab-btn {
-      border: none; background: transparent; color: var(--hint); padding: 8px 8px;
-      border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s;
+      border: none; background: transparent; color: var(--hint); padding: 8px 4px;
+      border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.15s;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .tab-btn.active {
       background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
@@ -181,11 +185,11 @@
     .expense-date { font-size: 11px; color: var(--hint); margin-top: 3px; }
     .expense-amount { font-size: 15px; font-weight: 700; white-space: nowrap; }
 
-    /* Рацион на неделю */
+    /* Динамические строки (ингредиенты и магазины) */
     .ing-builder { display: flex; flex-direction: column; gap: 6px; }
     .ing-builder-label { font-size: 13px; font-weight: 600; color: var(--hint); }
     .ing-input-row { display: grid; grid-template-columns: 1fr 96px 28px; gap: 6px; align-items: center; }
-    .ing-input-row input { padding: 8px 9px !important; font-size: 13px !important; }
+    .ing-input-row input, .offer-builder-block input { padding: 8px 9px !important; font-size: 13px !important; }
     .remove-ing-btn {
       background: none; border: none; color: var(--hint); font-size: 18px; cursor: pointer;
       height: 32px; display: flex; align-items: center; justify-content: center;
@@ -195,6 +199,7 @@
       border-radius: 9px; padding: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
 
+    /* Рацион на неделю */
     .shopping-box {
       background: var(--sec-bg); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;
       border: 1px solid var(--border);
@@ -261,6 +266,99 @@
     .quick-ing-form button {
       background: var(--btn); color: var(--btn-text); border: none;
       border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Цены в магазинах */
+    .search-input {
+      width: 100%; background: var(--sec-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-bottom: 12px;
+    }
+    .offer-builder-block {
+      background: var(--bg); border-radius: 10px; padding: 8px; border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .offer-builder-top { display: grid; grid-template-columns: 1fr 96px 26px; gap: 6px; align-items: center; }
+
+    .price-card {
+      background: var(--sec-bg); border-radius: 14px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .price-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .price-card-title { font-size: 15px; font-weight: 700; word-break: break-word; }
+    .price-unit-badge {
+      display: inline-block; font-size: 12px; font-weight: 500; color: var(--hint);
+      background: var(--bg); padding: 1px 7px; border-radius: 6px; margin-left: 6px;
+    }
+
+    .offers-list { display: flex; flex-direction: column; gap: 6px; }
+    .offer-row {
+      background: var(--bg); border-radius: 10px; padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border: 1px solid transparent;
+    }
+    .offer-row.best-offer {
+      background: var(--green-bg); border-color: rgba(22, 163, 74, 0.35);
+    }
+    .offer-left { flex: 1; min-width: 0; }
+    .offer-store-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .offer-store { font-size: 14px; font-weight: 600; word-break: break-word; }
+    .best-tag {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
+      color: var(--green); background: var(--bg); padding: 1px 6px; border-radius: 5px;
+    }
+    .offer-link {
+      font-size: 12px; text-decoration: none; color: var(--btn); font-weight: 600;
+    }
+    .offer-sub { font-size: 11px; color: var(--hint); margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .price-diff { font-weight: 600; }
+    .price-diff.down { color: var(--green); }
+    .price-diff.up { color: var(--red); }
+
+    .offer-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .price-pill-btn {
+      background: var(--sec-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 9px; font-size: 14px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .offer-row.best-offer .price-pill-btn {
+      background: var(--bg); color: var(--green); border-color: rgba(22, 163, 74, 0.35);
+    }
+    .offer-del-btn {
+      background: none; border: none; color: var(--hint); font-size: 16px;
+      cursor: pointer; padding: 2px 4px; line-height: 1;
+    }
+
+    .inline-price-edit {
+      display: none; align-items: center; gap: 6px; margin-top: 4px;
+      background: var(--bg); padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border);
+    }
+    .inline-price-edit.open { display: flex; }
+    .inline-price-edit input {
+      flex: 1; min-width: 0; background: var(--sec-bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; font-size: 13px;
+    }
+    .inline-price-edit button {
+      background: var(--btn); color: var(--btn-text); border: none;
+      border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .inline-price-edit button.sec {
+      background: var(--sec-bg); color: var(--text);
+    }
+
+    .quick-store-form {
+      margin-top: 4px; display: none; flex-direction: column; gap: 6px;
+      background: var(--bg); padding: 8px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .quick-store-form.open { display: flex; }
+    .quick-store-row { display: grid; grid-template-columns: 1fr 88px; gap: 6px; }
+    .quick-store-form input {
+      background: var(--sec-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 8px; font-size: 12px; width: 100%;
+    }
+    .quick-store-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .quick-store-actions button {
+      background: var(--btn); color: var(--btn-text); border: none;
+      border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
   </style>
 </head>
@@ -355,12 +453,14 @@
     let usersMap = {};
     let currentUser = null;
     let currentMode = null; // null = меню, 'personal' = личный, 'family' = семейный
-    let personalTab = 'calendar'; // 'calendar' | 'finance'
-    let familyTab = 'calendar';   // 'calendar' | 'meals'
+    let personalTab = 'calendar'; // 'calendar' | 'finance' | 'prices'
+    let familyTab = 'calendar';   // 'calendar' | 'meals' | 'prices'
 
     let monthTasks = [];
     let monthExpenses = [];
     let weekMeals = [];
+    let priceItems = [];
+    let priceSearchQuery = '';
     let shoppingListOpen = false;
 
     function toDateStr(y, m, d) {
@@ -387,6 +487,29 @@
       return `${startPart} — ${endPart}`;
     }
 
+    function formatRelativeDate(dateStr) {
+      if (!dateStr) return '';
+      const now = new Date();
+      const todayStr = dateObjToStr(now);
+      const yest = new Date(now);
+      yest.setDate(now.getDate() - 1);
+      const yestStr = dateObjToStr(yest);
+
+      if (dateStr === todayStr) return 'сегодня';
+      if (dateStr === yestStr) return 'вчера';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      if (!y || !m || !d) return dateStr;
+      return `${d} ${MONTHS_SHORT[m - 1]}`;
+    }
+
+    function normalizeUrl(raw) {
+      const s = String(raw ?? '').trim();
+      if (!s) return null;
+      if (/^https?:\/\//i.test(s)) return s;
+      if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(s) && !/\s/.test(s)) return 'https://' + s;
+      return null;
+    }
+
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -400,6 +523,12 @@
         minimumFractionDigits: hasDecimals ? 2 : 0,
         maximumFractionDigits: 2
       }) + ' ₽';
+    }
+
+    function parsePrice(raw) {
+      const cleaned = String(raw ?? '').replace(/\s+/g, '').replace(',', '.');
+      const num = parseFloat(cleaned);
+      return !isNaN(num) && num > 0 ? Math.round(num * 100) / 100 : null;
     }
 
     async function init() {
@@ -448,6 +577,11 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'meals' }, () => {
           if (currentMode === 'family' && familyTab === 'meals') loadWeekMeals();
         })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'price_items' }, () => {
+          if ((currentMode === 'family' && familyTab === 'prices') || (currentMode === 'personal' && personalTab === 'prices')) {
+            loadPriceItems();
+          }
+        })
         .subscribe();
 
       showMenu();
@@ -468,7 +602,7 @@
             <div class="menu-icon">👤</div>
             <div class="menu-info">
               <div class="menu-card-title">Личный планер</div>
-              <div class="menu-card-desc">Личный календарь и учёт ваших трат за месяц</div>
+              <div class="menu-card-desc">Личный календарь, траты за месяц и ваши цены</div>
             </div>
             <span class="menu-badge empty-badge" id="personalBadge">...</span>
           </button>
@@ -477,7 +611,7 @@
             <div class="menu-icon">🏠</div>
             <div class="menu-info">
               <div class="menu-card-title">Семейный планер</div>
-              <div class="menu-card-desc">Общий календарь и рацион с ингредиентами на неделю</div>
+              <div class="menu-card-desc">Общий календарь, рацион на неделю и цены в магазинах</div>
             </div>
             <span class="menu-badge empty-badge" id="familyBadge">...</span>
           </button>
@@ -520,6 +654,7 @@
       currentMode = mode;
       personalTab = 'calendar';
       familyTab = 'calendar';
+      priceSearchQuery = '';
       viewYear = today.getFullYear();
       viewMonth = today.getMonth();
       selectedDate = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
@@ -531,24 +666,35 @@
 
     async function renderPlannerScreen() {
       const isFamily = currentMode === 'family';
-      const isMeals = isFamily && familyTab === 'meals';
-      const isFinance = !isFamily && personalTab === 'finance';
+      const activeTab = isFamily ? familyTab : personalTab;
+      const isMeals = isFamily && activeTab === 'meals';
+      const isFinance = !isFamily && activeTab === 'finance';
+      const isPrices = activeTab === 'prices';
 
       const tabsHtml = isFamily
         ? `
           <div class="tabs">
             <button class="tab-btn ${familyTab === 'calendar' ? 'active' : ''}" id="tabFamCalendar">📅 Календарь</button>
-            <button class="tab-btn ${familyTab === 'meals' ? 'active' : ''}" id="tabFamMeals">🍽️ Рацион на неделю</button>
+            <button class="tab-btn ${familyTab === 'meals' ? 'active' : ''}" id="tabFamMeals">🍽️ Рацион</button>
+            <button class="tab-btn ${familyTab === 'prices' ? 'active' : ''}" id="tabFamPrices">🏷️ Цены</button>
           </div>
         `
         : `
           <div class="tabs">
             <button class="tab-btn ${personalTab === 'calendar' ? 'active' : ''}" id="tabPerCalendar">📅 Календарь</button>
             <button class="tab-btn ${personalTab === 'finance' ? 'active' : ''}" id="tabPerFinance">💰 Финансы</button>
+            <button class="tab-btn ${personalTab === 'prices' ? 'active' : ''}" id="tabPerPrices">🏷️ Цены</button>
           </div>
         `;
 
       const periodLabel = isMeals ? formatWeekRange(viewWeekStart) : `${MONTHS[viewMonth]} ${viewYear}`;
+      const periodBarHtml = isPrices ? '' : `
+        <div class="top-bar">
+          <button class="nav-btn" id="prevPeriod">‹</button>
+          <div class="month-title" id="periodTitle">${periodLabel}</div>
+          <button class="nav-btn" id="nextPeriod">›</button>
+        </div>
+      `;
 
       app.innerHTML = `
         <div class="mode-bar">
@@ -556,17 +702,15 @@
           <span class="mode-pill">${isFamily ? '🏠 Семейный планер' : '👤 Личный планер'}</span>
         </div>
         ${tabsHtml}
-        <div class="top-bar">
-          <button class="nav-btn" id="prevPeriod">‹</button>
-          <div class="month-title" id="periodTitle">${periodLabel}</div>
-          <button class="nav-btn" id="nextPeriod">›</button>
-        </div>
+        ${periodBarHtml}
         <div id="tabContent"></div>
       `;
 
       document.getElementById('backToMenuBtn').onclick = showMenu;
-      document.getElementById('prevPeriod').onclick = () => changePeriod(-1);
-      document.getElementById('nextPeriod').onclick = () => changePeriod(1);
+      if (!isPrices) {
+        document.getElementById('prevPeriod').onclick = () => changePeriod(-1);
+        document.getElementById('nextPeriod').onclick = () => changePeriod(1);
+      }
 
       if (isFamily) {
         document.getElementById('tabFamCalendar').onclick = async () => {
@@ -577,6 +721,12 @@
         document.getElementById('tabFamMeals').onclick = async () => {
           if (familyTab === 'meals') return;
           familyTab = 'meals';
+          await renderPlannerScreen();
+        };
+        document.getElementById('tabFamPrices').onclick = async () => {
+          if (familyTab === 'prices') return;
+          familyTab = 'prices';
+          priceSearchQuery = '';
           await renderPlannerScreen();
         };
       } else {
@@ -590,9 +740,18 @@
           personalTab = 'finance';
           await renderPlannerScreen();
         };
+        document.getElementById('tabPerPrices').onclick = async () => {
+          if (personalTab === 'prices') return;
+          personalTab = 'prices';
+          priceSearchQuery = '';
+          await renderPlannerScreen();
+        };
       }
 
-      if (isMeals) {
+      if (isPrices) {
+        renderPricesShell();
+        await loadPriceItems();
+      } else if (isMeals) {
         renderMealsShell();
         await loadWeekMeals();
       } else if (isFinance) {
@@ -605,9 +764,11 @@
     }
 
     async function changePeriod(delta) {
+      const periodEl = document.getElementById('periodTitle');
+
       if (currentMode === 'family' && familyTab === 'meals') {
         viewWeekStart.setDate(viewWeekStart.getDate() + delta * 7);
-        document.getElementById('periodTitle').textContent = formatWeekRange(viewWeekStart);
+        if (periodEl) periodEl.textContent = formatWeekRange(viewWeekStart);
         await loadWeekMeals();
         return;
       }
@@ -622,7 +783,7 @@
         selectedDate = toDateStr(viewYear, viewMonth, 1);
       }
 
-      document.getElementById('periodTitle').textContent = `${MONTHS[viewMonth]} ${viewYear}`;
+      if (periodEl) periodEl.textContent = `${MONTHS[viewMonth]} ${viewYear}`;
 
       if (currentMode === 'personal' && personalTab === 'finance') {
         const expDateInput = document.getElementById('expDate');
@@ -951,7 +1112,6 @@
       const shoppingList = document.getElementById('shoppingList');
       if (!daysContainer || !shoppingList) return;
 
-      // Сводный список всех ингредиентов недели
       const allIngs = [];
       weekMeals.forEach(meal => {
         const ings = Array.isArray(meal.ingredients) ? meal.ingredients : [];
@@ -984,7 +1144,6 @@
         `).join('');
       }
 
-      // Карточки 7 дней недели
       const todayStr = dateObjToStr(today);
       daysContainer.innerHTML = WEEKDAYS_FULL.map((dayName, idx) => {
         const dayNum = idx + 1;
@@ -1045,7 +1204,6 @@
         `;
       }).join('');
 
-      // Кнопки "+ Блюдо" у конкретного дня
       daysContainer.querySelectorAll('[data-add-day]').forEach(btn => {
         btn.onclick = () => {
           const form = document.getElementById('mealForm');
@@ -1057,7 +1215,6 @@
         };
       });
 
-      // Переключение чекбоксов ингредиентов (и в блюде, и в общем списке)
       document.querySelectorAll('.dish-ing-check, .shop-ing-check').forEach(chk => {
         chk.onchange = async () => {
           const mealId = Number(chk.dataset.mealId);
@@ -1066,7 +1223,6 @@
         };
       });
 
-      // Быстрое добавление ингредиента в существующее блюдо
       daysContainer.querySelectorAll('[data-open-quick]').forEach(btn => {
         btn.onclick = () => {
           const id = btn.dataset.openQuick;
@@ -1092,7 +1248,6 @@
         };
       });
 
-      // Удаление блюда
       daysContainer.querySelectorAll('[data-del-meal]').forEach(btn => {
         btn.onclick = () => {
           const id = Number(btn.dataset.delMeal);
@@ -1318,13 +1473,12 @@
 
     async function handleAddExpense(e) {
       e.preventDefault();
-      const rawAmount = document.getElementById('expAmount').value.replace(/\s+/g, '').replace(',', '.');
-      const amount = parseFloat(rawAmount);
+      const amount = parsePrice(document.getElementById('expAmount').value);
       const category = document.getElementById('expCategory').value;
       const expenseDate = document.getElementById('expDate').value;
       const note = document.getElementById('expNote').value.trim();
 
-      if (!amount || amount <= 0 || isNaN(amount)) {
+      if (!amount) {
         alert('Введите корректную сумму больше нуля');
         return;
       }
@@ -1352,10 +1506,399 @@
           viewYear = ey;
           viewMonth = em - 1;
           selectedDate = expenseDate;
-          document.getElementById('periodTitle').textContent = `${MONTHS[viewMonth]} ${viewYear}`;
+          const periodEl = document.getElementById('periodTitle');
+          if (periodEl) periodEl.textContent = `${MONTHS[viewMonth]} ${viewYear}`;
         }
         loadMonthExpenses();
       }
+    }
+
+    /* ================= ЦЕНЫ В МАГАЗИНАХ ================= */
+
+    function renderPricesShell() {
+      document.getElementById('tabContent').innerHTML = `
+        <div class="section-header">
+          <h2>Цены в магазинах</h2>
+          <button class="add-btn" id="togglePriceFormBtn">+ Добавить товар</button>
+        </div>
+
+        <form class="form-box" id="priceForm">
+          <input type="text" id="priceTitle" placeholder="Название товара (например, Куриное филе)" required />
+          <input type="text" id="priceUnit" placeholder="Фасовка или заметка (необязательно: 1 кг, 900 мл)" />
+
+          <div class="ing-builder">
+            <div class="ing-builder-label">Магазины и цены:</div>
+            <div id="offerRowsContainer"></div>
+            <button type="button" class="add-ing-row-btn" id="addOfferRowBtn">+ Ещё магазин</button>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" id="cancelPriceFormBtn">Отмена</button>
+            <button type="submit" class="btn-save" id="savePriceBtn">Сохранить товар</button>
+          </div>
+        </form>
+
+        <input type="search" class="search-input" id="priceSearch" placeholder="🔍 Поиск по товару или магазину..." value="${escapeHtml(priceSearchQuery)}" />
+        <div class="item-list" id="priceList"></div>
+      `;
+
+      document.getElementById('togglePriceFormBtn').onclick = () => {
+        const form = document.getElementById('priceForm');
+        const willOpen = !form.classList.contains('open');
+        if (willOpen) resetOfferRows();
+        form.classList.toggle('open', willOpen);
+        if (willOpen) document.getElementById('priceTitle').focus();
+      };
+
+      document.getElementById('cancelPriceFormBtn').onclick = () => {
+        document.getElementById('priceForm').classList.remove('open');
+      };
+
+      document.getElementById('addOfferRowBtn').onclick = () => addOfferBuilderRow();
+      document.getElementById('priceForm').onsubmit = handleAddPriceItem;
+
+      document.getElementById('priceSearch').oninput = (e) => {
+        priceSearchQuery = e.target.value;
+        renderPriceList();
+      };
+    }
+
+    function resetOfferRows() {
+      const container = document.getElementById('offerRowsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+      addOfferBuilderRow();
+    }
+
+    function addOfferBuilderRow() {
+      const container = document.getElementById('offerRowsContainer');
+      if (!container) return;
+      const block = document.createElement('div');
+      block.className = 'offer-builder-block';
+      block.innerHTML = `
+        <div class="offer-builder-top">
+          <input type="text" class="ob-store" placeholder="Магазин (Пятёрочка, Ozon...)" />
+          <input type="text" inputmode="decimal" class="ob-price" placeholder="Цена ₽" />
+          <button type="button" class="remove-ing-btn" title="Убрать">×</button>
+        </div>
+        <input type="text" class="ob-url" placeholder="Ссылка на товар (необязательно)" />
+      `;
+      block.querySelector('.remove-ing-btn').onclick = () => block.remove();
+      container.appendChild(block);
+    }
+
+    async function loadPriceItems() {
+      const isFamily = currentMode === 'family';
+      const activeTab = isFamily ? familyTab : personalTab;
+      if (activeTab !== 'prices') return;
+
+      let query = sb.from('price_items').select('*').order('id', { ascending: false });
+      if (isFamily) {
+        query = query.eq('is_shared', true);
+      } else {
+        query = query.eq('is_shared', false).eq('author_id', currentUser.telegram_id);
+      }
+
+      const { data, error } = await query;
+      if (!error) {
+        priceItems = data || [];
+        renderPriceList();
+      }
+    }
+
+    function renderPriceList() {
+      const listEl = document.getElementById('priceList');
+      if (!listEl) return;
+
+      const q = priceSearchQuery.trim().toLowerCase();
+      const filtered = q
+        ? priceItems.filter(item => {
+            const inTitle = item.title.toLowerCase().includes(q) || (item.unit || '').toLowerCase().includes(q);
+            const offers = Array.isArray(item.offers) ? item.offers : [];
+            const inStore = offers.some(o => (o.store || '').toLowerCase().includes(q));
+            return inTitle || inStore;
+          })
+        : priceItems;
+
+      if (!filtered.length) {
+        listEl.innerHTML = q
+          ? `<div class="empty">По запросу «${escapeHtml(priceSearchQuery)}» ничего не найдено</div>`
+          : `<div class="empty">Справочник пока пуст — добавьте первый товар, чтобы сравнивать цены в магазинах</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const rawOffers = Array.isArray(item.offers) ? item.offers : [];
+        const indexedOffers = rawOffers
+          .map((o, idx) => ({ ...o, origIdx: idx }))
+          .sort((a, b) => Number(a.price) - Number(b.price));
+
+        const hasMultiple = indexedOffers.length >= 2;
+        const minPrice = indexedOffers.length ? Math.min(...indexedOffers.map(o => Number(o.price))) : 0;
+
+        const offersHtml = indexedOffers.length
+          ? `<div class="offers-list">` + indexedOffers.map(o => {
+              const priceNum = Number(o.price);
+              const isBest = hasMultiple && priceNum === minPrice;
+              const prevNum = o.prev_price != null ? Number(o.prev_price) : null;
+
+              let diffHtml = '';
+              if (prevNum && prevNum !== priceNum) {
+                if (priceNum < prevNum) {
+                  diffHtml = `<span class="price-diff down">↓ было ${formatMoney(prevNum)}</span>`;
+                } else {
+                  diffHtml = `<span class="price-diff up">↑ было ${formatMoney(prevNum)}</span>`;
+                }
+              }
+
+              const safeUrl = normalizeUrl(o.url);
+              const linkHtml = safeUrl
+                ? `<a href="${escapeHtml(safeUrl)}" class="offer-link" data-ext-url="${escapeHtml(safeUrl)}" target="_blank" rel="noopener">🔗 сайт</a>`
+                : '';
+
+              return `
+                <div>
+                  <div class="offer-row ${isBest ? 'best-offer' : ''}">
+                    <div class="offer-left">
+                      <div class="offer-store-line">
+                        <span class="offer-store">${escapeHtml(o.store)}</span>
+                        ${isBest ? `<span class="best-tag">выгодно</span>` : ''}
+                        ${linkHtml}
+                      </div>
+                      <div class="offer-sub">
+                        <span>обновлено ${formatRelativeDate(o.updated_at)}</span>
+                        ${diffHtml}
+                      </div>
+                    </div>
+                    <div class="offer-right">
+                      <button type="button" class="price-pill-btn" data-edit-offer="${item.id}:${o.origIdx}" title="Обновить цену">${formatMoney(priceNum)} ✎</button>
+                      <button type="button" class="offer-del-btn" data-del-offer="${item.id}:${o.origIdx}" title="Удалить магазин">×</button>
+                    </div>
+                  </div>
+                  <div class="inline-price-edit" id="editBox-${item.id}-${o.origIdx}">
+                    <input type="text" inputmode="decimal" id="editInput-${item.id}-${o.origIdx}" value="${priceNum}" />
+                    <button type="button" data-save-offer="${item.id}:${o.origIdx}">Ок</button>
+                    <button type="button" class="sec" data-cancel-offer="${item.id}:${o.origIdx}">×</button>
+                  </div>
+                </div>
+              `;
+            }).join('') + `</div>`
+          : `<div class="meal-empty">Пока не указано ни одного магазина</div>`;
+
+        return `
+          <div class="price-card">
+            <div class="price-card-head">
+              <div>
+                <span class="price-card-title">${escapeHtml(item.title)}</span>
+                ${item.unit ? `<span class="price-unit-badge">${escapeHtml(item.unit)}</span>` : ''}
+              </div>
+              <button type="button" class="del-btn" data-del-price="${item.id}" title="Удалить товар">×</button>
+            </div>
+
+            ${offersHtml}
+
+            <button type="button" class="quick-ing-btn" data-open-store="${item.id}">+ магазин</button>
+            <div class="quick-store-form" id="storeForm-${item.id}">
+              <div class="quick-store-row">
+                <input type="text" id="qsName-${item.id}" placeholder="Магазин" />
+                <input type="text" inputmode="decimal" id="qsPrice-${item.id}" placeholder="Цена ₽" />
+              </div>
+              <input type="text" id="qsUrl-${item.id}" placeholder="Ссылка на товар (необязательно)" />
+              <div class="quick-store-actions">
+                <button type="button" data-save-store="${item.id}">Добавить</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Открытие внешних ссылок в Telegram
+      listEl.querySelectorAll('[data-ext-url]').forEach(link => {
+        link.onclick = (e) => {
+          if (tg?.openLink) {
+            e.preventDefault();
+            tg.openLink(link.dataset.extUrl);
+          }
+        };
+      });
+
+      // Открытие инлайн-редактора цены
+      listEl.querySelectorAll('[data-edit-offer]').forEach(btn => {
+        btn.onclick = () => {
+          const [itemId, idx] = btn.dataset.editOffer.split(':');
+          const box = document.getElementById(`editBox-${itemId}-${idx}`);
+          const input = document.getElementById(`editInput-${itemId}-${idx}`);
+          box.classList.toggle('open');
+          if (box.classList.contains('open')) {
+            input.focus();
+            input.select();
+          }
+        };
+      });
+
+      listEl.querySelectorAll('[data-cancel-offer]').forEach(btn => {
+        btn.onclick = () => {
+          const [itemId, idx] = btn.dataset.cancelOffer.split(':');
+          document.getElementById(`editBox-${itemId}-${idx}`).classList.remove('open');
+        };
+      });
+
+      listEl.querySelectorAll('[data-save-offer]').forEach(btn => {
+        btn.onclick = async () => {
+          const [itemIdStr, idxStr] = btn.dataset.saveOffer.split(':');
+          const itemId = Number(itemIdStr);
+          const idx = Number(idxStr);
+          const newPrice = parsePrice(document.getElementById(`editInput-${itemId}-${idx}`).value);
+          if (!newPrice) {
+            alert('Введите корректную цену больше нуля');
+            return;
+          }
+          btn.disabled = true;
+          await updateOfferPrice(itemId, idx, newPrice);
+        };
+      });
+
+      // Удаление магазина из карточки товара
+      listEl.querySelectorAll('[data-del-offer]').forEach(btn => {
+        btn.onclick = async () => {
+          const [itemIdStr, idxStr] = btn.dataset.delOffer.split(':');
+          await deleteOfferFromItem(Number(itemIdStr), Number(idxStr));
+        };
+      });
+
+      // Добавление нового магазина в существующую карточку
+      listEl.querySelectorAll('[data-open-store]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.openStore;
+          const form = document.getElementById(`storeForm-${id}`);
+          form.classList.toggle('open');
+          if (form.classList.contains('open')) {
+            document.getElementById(`qsName-${id}`).focus();
+          }
+        };
+      });
+
+      listEl.querySelectorAll('[data-save-store]').forEach(btn => {
+        btn.onclick = async () => {
+          const itemId = Number(btn.dataset.saveStore);
+          const store = document.getElementById(`qsName-${itemId}`).value.trim();
+          const price = parsePrice(document.getElementById(`qsPrice-${itemId}`).value);
+          const url = normalizeUrl(document.getElementById(`qsUrl-${itemId}`).value);
+
+          if (!store || !price) {
+            alert('Укажите название магазина и цену');
+            return;
+          }
+          btn.disabled = true;
+          await appendOfferToItem(itemId, {
+            store,
+            price,
+            prev_price: null,
+            updated_at: dateObjToStr(new Date()),
+            url
+          });
+        };
+      });
+
+      // Удаление всего товара
+      listEl.querySelectorAll('[data-del-price]').forEach(btn => {
+        btn.onclick = () => {
+          const id = Number(btn.dataset.delPrice);
+          const remove = async () => {
+            await sb.from('price_items').delete().eq('id', id);
+            loadPriceItems();
+          };
+          if (tg?.showConfirm && tg.isVersionAtLeast?.('6.2')) {
+            tg.showConfirm('Удалить этот товар из справочника?', ok => { if (ok) remove(); });
+          } else if (confirm('Удалить этот товар из справочника?')) {
+            remove();
+          }
+        };
+      });
+    }
+
+    async function handleAddPriceItem(e) {
+      e.preventDefault();
+      const title = document.getElementById('priceTitle').value.trim();
+      const unit = document.getElementById('priceUnit').value.trim();
+      if (!title) return;
+
+      const todayStr = dateObjToStr(new Date());
+      const offers = [];
+      document.querySelectorAll('#offerRowsContainer .offer-builder-block').forEach(block => {
+        const store = block.querySelector('.ob-store').value.trim();
+        const price = parsePrice(block.querySelector('.ob-price').value);
+        const url = normalizeUrl(block.querySelector('.ob-url').value);
+        if (store && price) {
+          offers.push({
+            store,
+            price,
+            prev_price: null,
+            updated_at: todayStr,
+            url
+          });
+        }
+      });
+
+      const saveBtn = document.getElementById('savePriceBtn');
+      saveBtn.disabled = true;
+
+      const { error } = await sb.from('price_items').insert({
+        author_id: currentUser.telegram_id,
+        is_shared: currentMode === 'family',
+        title,
+        unit: unit || null,
+        offers
+      });
+
+      saveBtn.disabled = false;
+
+      if (!error) {
+        document.getElementById('priceTitle').value = '';
+        document.getElementById('priceUnit').value = '';
+        document.getElementById('priceForm').classList.remove('open');
+        loadPriceItems();
+      }
+    }
+
+    async function updateOfferPrice(itemId, idx, newPrice) {
+      const item = priceItems.find(p => Number(p.id) === itemId);
+      if (!item || !Array.isArray(item.offers) || !item.offers[idx]) return;
+
+      const oldOffer = item.offers[idx];
+      const oldPrice = Number(oldOffer.price);
+      const updatedOffers = item.offers.map((o, i) => {
+        if (i !== idx) return o;
+        return {
+          ...o,
+          price: newPrice,
+          prev_price: oldPrice !== newPrice ? oldPrice : o.prev_price,
+          updated_at: dateObjToStr(new Date())
+        };
+      });
+
+      await sb.from('price_items').update({ offers: updatedOffers }).eq('id', itemId);
+      await loadPriceItems();
+    }
+
+    async function appendOfferToItem(itemId, newOffer) {
+      const item = priceItems.find(p => Number(p.id) === itemId);
+      if (!item) return;
+
+      const currentOffers = Array.isArray(item.offers) ? item.offers : [];
+      const updatedOffers = [...currentOffers, newOffer];
+
+      await sb.from('price_items').update({ offers: updatedOffers }).eq('id', itemId);
+      await loadPriceItems();
+    }
+
+    async function deleteOfferFromItem(itemId, idx) {
+      const item = priceItems.find(p => Number(p.id) === itemId);
+      if (!item || !Array.isArray(item.offers)) return;
+
+      const updatedOffers = item.offers.filter((_, i) => i !== idx);
+      await sb.from('price_items').update({ offers: updatedOffers }).eq('id', itemId);
+      await loadPriceItems();
     }
 
     init();
