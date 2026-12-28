@@ -14,14 +14,18 @@
       --hint: var(--tg-theme-hint-color, #71717a);
       --btn: var(--tg-theme-button-color, #2563eb);
       --btn-text: var(--tg-theme-button-text-color, #ffffff);
-      --border: rgba(128, 128, 128, 0.2);
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --border: rgba(128, 128, 128, 0.22);
       --green: #16a34a;
       --green-bg: rgba(22, 163, 74, 0.12);
+      --amber: #d97706;
+      --amber-bg: rgba(217, 119, 6, 0.14);
       --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.12);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 44px; }
+    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 48px; transition: background 0.2s, color 0.2s; }
 
     .center-msg {
       min-height: 75vh; display: flex; flex-direction: column; align-items: center;
@@ -29,13 +33,30 @@
     }
     .center-msg strong { color: var(--text); font-size: 18px; }
 
+    /* Баннер в приложении */
+    .toast-banner {
+      background: var(--accent-soft); border: 1px solid var(--btn); color: var(--text);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .toast-banner button {
+      background: none; border: none; color: var(--hint); font-size: 18px; cursor: pointer;
+    }
+
     /* Главное меню */
     .menu-screen {
-      min-height: 78vh; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 6px 2px;
+      min-height: 80vh; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 4px 2px;
     }
-    .menu-header { margin-bottom: 6px; }
-    .menu-greeting { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    .menu-top-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 4px;
+    }
+    .menu-greeting { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
     .menu-subtitle { font-size: 14px; color: var(--hint); }
+    .settings-open-btn {
+      background: var(--sec-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 600;
+      cursor: pointer; flex-shrink: 0; display: flex; align-items: center; gap: 5px;
+    }
 
     .menu-card {
       background: var(--sec-bg); border: 1px solid var(--border); border-radius: 18px;
@@ -55,6 +76,39 @@
       padding: 4px 9px; border-radius: 999px; flex-shrink: 0;
     }
     .menu-badge.empty-badge { background: var(--bg); color: var(--hint); font-weight: 500; }
+
+    /* Настройки */
+    .settings-list { display: flex; flex-direction: column; gap: 14px; }
+    .settings-card {
+      background: var(--sec-bg); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .settings-card h3 { font-size: 15px; font-weight: 700; }
+    .settings-hint { font-size: 12.5px; color: var(--hint); line-height: 1.4; }
+    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .theme-chip {
+      background: var(--bg); color: var(--text); border: 1.5px solid var(--border);
+      border-radius: 11px; padding: 9px 10px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; gap: 8px; text-align: left;
+    }
+    .theme-chip.active { border-color: var(--btn); background: var(--accent-soft); }
+    .theme-swatch { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+    .color-dots-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .color-pick-btn {
+      width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+    }
+    .color-pick-btn.active { border-color: var(--text); transform: scale(1.12); }
+
+    .settings-card input[type="text"],
+    .settings-card input[type="time"],
+    .settings-card select {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 10px; font-size: 14px;
+    }
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px;
+    }
+    .switch-row input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--btn); }
 
     /* Экран создания / входа в семейную группу */
     .family-setup { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
@@ -78,10 +132,10 @@
       border-radius: 11px; padding: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
 
-    /* Шапка и панель группы */
+    /* Шапка и 6 вкладок (сетка 3x2) */
     .mode-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+      margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
     }
     .back-btn {
       background: var(--sec-bg); color: var(--text); border: none; padding: 7px 12px;
@@ -96,7 +150,7 @@
 
     .group-drawer {
       background: var(--sec-bg); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; margin-bottom: 14px; display: none; flex-direction: column; gap: 12px;
+      padding: 14px; margin-bottom: 12px; display: none; flex-direction: column; gap: 12px;
     }
     .group-drawer.open { display: flex; }
     .invite-box {
@@ -118,7 +172,7 @@
 
     .tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
-      background: var(--sec-bg); padding: 4px; border-radius: 12px; margin-bottom: 14px;
+      background: var(--sec-bg); padding: 5px; border-radius: 14px; margin-bottom: 14px;
     }
     .tab-btn {
       border: none; background: transparent; color: var(--hint); padding: 8px 4px;
@@ -142,7 +196,7 @@
     .legend-item { display: flex; align-items: center; gap: 5px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 
-    .calendar { background: var(--sec-bg); border-radius: 14px; padding: 10px; margin-bottom: 16px; }
+    .calendar { background: var(--sec-bg); border-radius: 14px; padding: 10px; margin-bottom: 14px; }
     .weekdays, .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
     .weekdays div { font-size: 12px; color: var(--hint); padding-bottom: 6px; font-weight: 600; }
 
@@ -156,6 +210,20 @@
     .day-dots .dot { width: 5px; height: 5px; }
     .day.selected .day-dots .dot { box-shadow: 0 0 0 1px rgba(255,255,255,0.8); }
 
+    /* Подсказки событий из прошлых недель */
+    .suggestions-box {
+      background: var(--accent-soft); border: 1px dashed var(--btn); border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 12px;
+    }
+    .suggestions-title { font-size: 12px; font-weight: 700; color: var(--btn); margin-bottom: 7px; }
+    .suggestions-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sug-chip {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 10px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .sug-chip:active { transform: scale(0.96); }
+
     .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .section-header h2 { font-size: 16px; }
     .add-btn {
@@ -163,7 +231,7 @@
       border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
 
-    /* Карточки и формы */
+    /* Общие карточки и формы */
     .item-list { display: flex; flex-direction: column; gap: 8px; }
     .empty { color: var(--hint); font-size: 14px; text-align: center; padding: 20px 0; }
 
@@ -198,13 +266,95 @@
       width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
       border-radius: 10px; padding: 10px; font-size: 14px;
     }
-    .form-box textarea { resize: vertical; min-height: 60px; }
+    .form-box textarea { resize: vertical; min-height: 70px; }
     .form-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .form-actions { display: flex; gap: 8px; }
     .form-actions button { flex: 1; padding: 10px; border-radius: 10px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; }
     .btn-save { background: var(--btn); color: var(--btn-text); }
     .btn-cancel { background: var(--bg); color: var(--text); border: 1px solid var(--border) !important; }
+
+    /* Фильтры-чипсы */
+    .filter-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-strip::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      background: var(--sec-bg); color: var(--hint); border: 1px solid transparent;
+      border-radius: 999px; padding: 6px 11px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .filter-chip.active {
+      background: var(--accent-soft); color: var(--btn); border-color: var(--btn);
+    }
+
+    /* Заметки */
+    .note-card {
+      background: var(--sec-bg); border-radius: 14px; padding: 13px;
+      border: 1px solid transparent; display: flex; flex-direction: column; gap: 6px;
+    }
+    .note-card.pinned { border-color: var(--btn); background: var(--accent-soft); }
+    .note-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .note-title { font-size: 15px; font-weight: 700; word-break: break-word; }
+    .note-content { font-size: 13.5px; color: var(--text); opacity: 0.88; white-space: pre-wrap; word-break: break-word; line-height: 1.4; }
+    .note-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; font-size: 11.5px; color: var(--hint); }
+    .note-tag { background: var(--bg); padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+    .icon-btn {
+      background: none; border: none; color: var(--hint); font-size: 16px; cursor: pointer; padding: 2px 5px;
+    }
+
+    /* Продукты дома */
+    .pantry-card {
+      background: var(--sec-bg); border-radius: 13px; padding: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-left: 4px solid var(--green);
+    }
+    .pantry-card.low { border-left-color: var(--amber); background: var(--amber-bg); }
+    .pantry-card.exp-warn { border-left-color: var(--red); }
+    .pantry-body { flex: 1; min-width: 0; }
+    .pantry-title { font-size: 15px; font-weight: 700; word-break: break-word; }
+    .pantry-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--hint); align-items: center; }
+    .pantry-badge {
+      background: var(--bg); padding: 2px 7px; border-radius: 6px; font-weight: 600; color: var(--text);
+    }
+    .pantry-badge.warn { color: var(--red); background: var(--red-bg); }
+    .pantry-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+    .pantry-btn-row { display: flex; align-items: center; gap: 5px; }
+    .tiny-pill {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 5px 8px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .tiny-pill.accent { background: var(--btn); color: var(--btn-text); border-color: var(--btn); }
+
+    /* Список покупок */
+    .shop-summary {
+      background: var(--sec-bg); border-radius: 14px; padding: 13px 15px; margin-bottom: 12px;
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .shop-sum-label { font-size: 12.5px; color: var(--hint); }
+    .shop-sum-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+    .shop-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .catalog-drawer {
+      background: var(--sec-bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin-bottom: 14px; display: none; flex-direction: column; gap: 8px;
+    }
+    .catalog-drawer.open { display: flex; }
+    .catalog-pick-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .catalog-pick-row {
+      background: var(--bg); border-radius: 10px; padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .shop-item-card {
+      background: var(--sec-bg); border-radius: 12px; padding: 11px 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .shop-item-card.bought { opacity: 0.55; }
+    .shop-item-card.bought .shop-item-title { text-decoration: line-through; }
+    .shop-item-body { flex: 1; min-width: 0; }
+    .shop-item-title { font-size: 15px; font-weight: 600; word-break: break-word; }
+    .shop-item-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; font-size: 12px; color: var(--hint); }
+    .store-tag { color: var(--green); font-weight: 600; }
 
     /* Финансы */
     .finance-summary {
@@ -214,7 +364,6 @@
     .finance-total-label { font-size: 13px; color: var(--hint); margin-bottom: 4px; }
     .finance-total-value { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
     .finance-count { font-size: 12px; color: var(--hint); margin-top: 4px; }
-
     .cat-breakdown { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
     .cat-row { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
     .cat-row-top { display: flex; justify-content: space-between; gap: 8px; }
@@ -233,7 +382,7 @@
     .expense-date { font-size: 11px; color: var(--hint); margin-top: 3px; }
     .expense-amount { font-size: 15px; font-weight: 700; white-space: nowrap; }
 
-    /* Динамические строки (ингредиенты и магазины) */
+    /* Динамические строки */
     .ing-builder { display: flex; flex-direction: column; gap: 6px; }
     .ing-builder-label { font-size: 13px; font-weight: 600; color: var(--hint); }
     .ing-input-row { display: grid; grid-template-columns: 1fr 96px 28px; gap: 6px; align-items: center; }
@@ -268,10 +417,7 @@
       border: 1px solid transparent;
     }
     .meal-day-card.today-card { border-color: var(--btn); }
-    .meal-day-head {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 8px;
-    }
+    .meal-day-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
     .meal-day-title { font-size: 15px; font-weight: 700; }
     .meal-day-date { font-size: 12px; color: var(--hint); font-weight: 500; margin-left: 6px; }
     .mini-add-btn {
@@ -280,9 +426,7 @@
     }
     .meal-empty { font-size: 13px; color: var(--hint); }
 
-    .dish-item {
-      background: var(--bg); border-radius: 11px; padding: 10px; margin-top: 7px;
-    }
+    .dish-item { background: var(--bg); border-radius: 11px; padding: 10px; margin-top: 7px; }
     .dish-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
     .dish-title-wrap { flex: 1; min-width: 0; }
     .dish-tag {
@@ -292,9 +436,7 @@
     .dish-name { font-size: 15px; font-weight: 700; word-break: break-word; }
 
     .ing-list { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
-    .ing-item {
-      display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;
-    }
+    .ing-item { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
     .ing-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--btn); flex-shrink: 0; }
     .ing-item.bought span { text-decoration: line-through; opacity: 0.55; }
     .ing-qty { color: var(--hint); font-size: 12px; margin-left: auto; white-space: nowrap; }
@@ -303,9 +445,7 @@
       margin-top: 8px; background: none; border: none; color: var(--btn);
       font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 0;
     }
-    .quick-ing-form {
-      margin-top: 7px; display: none; grid-template-columns: 1fr 82px auto; gap: 5px;
-    }
+    .quick-ing-form { margin-top: 7px; display: none; grid-template-columns: 1fr 82px auto; gap: 5px; }
     .quick-ing-form.open { display: grid; }
     .quick-ing-form input {
       background: var(--sec-bg); color: var(--text); border: 1px solid var(--border);
@@ -344,9 +484,7 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       border: 1px solid transparent;
     }
-    .offer-row.best-offer {
-      background: var(--green-bg); border-color: rgba(22, 163, 74, 0.35);
-    }
+    .offer-row.best-offer { background: var(--green-bg); border-color: rgba(22, 163, 74, 0.35); }
     .offer-left { flex: 1; min-width: 0; }
     .offer-store-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .offer-store { font-size: 14px; font-weight: 600; word-break: break-word; }
@@ -354,9 +492,7 @@
       font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px;
       color: var(--green); background: var(--bg); padding: 1px 6px; border-radius: 5px;
     }
-    .offer-link {
-      font-size: 12px; text-decoration: none; color: var(--btn); font-weight: 600;
-    }
+    .offer-link { font-size: 12px; text-decoration: none; color: var(--btn); font-weight: 600; }
     .offer-sub { font-size: 11px; color: var(--hint); margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .price-diff { font-weight: 600; }
     .price-diff.down { color: var(--green); }
@@ -389,9 +525,7 @@
       background: var(--btn); color: var(--btn-text); border: none;
       border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .inline-price-edit button.sec {
-      background: var(--sec-bg); color: var(--text);
-    }
+    .inline-price-edit button.sec { background: var(--sec-bg); color: var(--text); }
 
     .quick-store-form {
       margin-top: 4px; display: none; flex-direction: column; gap: 6px;
@@ -430,65 +564,33 @@
     const MONTHS_SHORT = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
     const WEEKDAYS_FULL = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
     const MEAL_TYPES = ['Завтрак', 'Обед', 'Ужин', 'Перекус / Выпечка'];
+    const NOTE_TAGS = ['Общее', 'Важное', 'Идеи', 'Списки', 'Дом и быт'];
+    const PANTRY_ZONES = ['❄️ Холодильник', '🧊 Морозилка', '🗄️ Шкаф и крупы', '🧴 Бытовая химия', '💊 Аптечка', '📦 Другое'];
+
+    const THEMES = {
+      telegram: { label: 'Telegram (Авто)', swatch: '#2563eb', btn: null, btnText: null, soft: 'rgba(37, 99, 235, 0.12)' },
+      rose:     { label: '🌸 Нежный пион',   swatch: '#e11d48', btn: '#e11d48', btnText: '#ffffff', soft: 'rgba(225, 29, 72, 0.12)' },
+      lavender: { label: '💜 Лаванда',       swatch: '#7c3aed', btn: '#7c3aed', btnText: '#ffffff', soft: 'rgba(124, 58, 237, 0.12)' },
+      sage:     { label: '🌿 Шалфей',        swatch: '#059669', btn: '#059669', btnText: '#ffffff', soft: 'rgba(5, 150, 105, 0.12)' },
+      peach:    { label: '🍑 Персик',        swatch: '#ea580c', btn: '#ea580c', btnText: '#ffffff', soft: 'rgba(234, 88, 12, 0.12)' },
+      ocean:    { label: '🌊 Океан',         swatch: '#0284c7', btn: '#0284c7', btnText: '#ffffff', soft: 'rgba(2, 132, 199, 0.12)' },
+      graphite: { label: '🖤 Графит',        swatch: '#3f3f46', btn: '#3f3f46', btnText: '#ffffff', soft: 'rgba(63, 63, 70, 0.15)' }
+    };
+
+    const COLOR_MODES = {
+      auto:  { label: 'Как в Telegram', bg: null, secBg: null, text: null, hint: null },
+      light: { label: '☀️ Светлый',     bg: '#ffffff', secBg: '#f4f4f6', text: '#18181b', hint: '#71717a' },
+      cream: { label: '🕯️ Кремовый',    bg: '#fdfbf7', secBg: '#f3efe6', text: '#292524', hint: '#78716c' },
+      dark:  { label: '🌙 Тёмный',      bg: '#121316', secBg: '#1e2025', text: '#f4f4f5', hint: '#a1a1aa' }
+    };
 
     const EXPENSE_GROUPS = [
-      {
-        label: 'Еда и напитки',
-        items: [
-          '🛒 Продукты и супермаркеты',
-          '🍔 Кафе, рестораны и доставка',
-          '☕ Кофе, выпечка и перекусы'
-        ]
-      },
-      {
-        label: 'Дом и быт',
-        items: [
-          '🧼 Бытовая химия и хозтовары',
-          '🏠 Аренда, жильё и коммуналка',
-          '🛋️ Товары для дома и уют',
-          '📱 Связь, интернет и подписки'
-        ]
-      },
-      {
-        label: 'Красота и здоровье',
-        items: [
-          '💄 Косметика, уход и парфюмерия',
-          '💇 Салон красоты, стрижка и маникюр',
-          '💊 Аптека и лекарства',
-          '🩺 Врачи, анализы и стоматология',
-          '🏋️ Спорт и фитнес'
-        ]
-      },
-      {
-        label: 'Покупки и гардероб',
-        items: [
-          '👕 Одежда и обувь',
-          '💍 Аксессуары и украшения',
-          '📦 Маркетплейсы (WB / Ozon)',
-          '💻 Техника и электроника'
-        ]
-      },
-      {
-        label: 'Транспорт и поездки',
-        items: [
-          '🚌 Общественный транспорт',
-          '🚕 Такси и каршеринг',
-          '⛽ Авто, бензин и обслуживание',
-          '✈️ Путешествия и билеты'
-        ]
-      },
-      {
-        label: 'Досуг, учёба и разное',
-        items: [
-          '🎬 Кино, театры и концерты',
-          '🎨 Хобби, творчество и книги',
-          '🎮 Игры и развлечения',
-          '🎁 Подарки и праздники',
-          '🎓 Учёба, курсы и канцелярия',
-          '🐾 Домашние животные',
-          '💸 Прочее и непредвиденное'
-        ]
-      }
+      { label: 'Еда и напитки', items: ['🛒 Продукты и супермаркеты', '🍔 Кафе, рестораны и доставка', '☕ Кофе, выпечка и перекусы'] },
+      { label: 'Дом и быт', items: ['🧼 Бытовая химия и хозтовары', '🏠 Аренда, жильё и коммуналка', '🛋️ Товары для дома и уют', '📱 Связь, интернет и подписки'] },
+      { label: 'Красота и здоровье', items: ['💄 Косметика, уход и парфюмерия', '💇 Салон красоты, стрижка и маникюр', '💊 Аптека и лекарства', '🩺 Врачи, анализы и стоматология', '🏋️ Спорт и фитнес'] },
+      { label: 'Покупки и гардероб', items: ['👕 Одежда и обувь', '💍 Аксессуары и украшения', '📦 Маркетплейсы (WB / Ozon)', '💻 Техника и электроника'] },
+      { label: 'Транспорт и поездки', items: ['🚌 Общественный транспорт', '🚕 Такси и каршеринг', '⛽ Авто, бензин и обслуживание', '✈️ Путешествия и билеты'] },
+      { label: 'Досуг, учёба и разное', items: ['🎬 Кино, театры и концерты', '🎨 Хобби, творчество и книги', '🎮 Игры и развлечения', '🎁 Подарки и праздники', '🎓 Учёба, курсы и канцелярия', '🐾 Домашние животные', '💸 Прочее и непредвиденное'] }
     ];
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -503,17 +605,81 @@
     let currentUser = null;
     let currentFamily = null;
     let familyMembersMap = {};
-    let currentMode = null; // null = меню, 'personal' = личный, 'family' = семейный
-    let personalTab = 'calendar'; // 'calendar' | 'finance' | 'prices'
-    let familyTab = 'calendar';   // 'calendar' | 'meals' | 'prices'
+    let currentMode = null; // null = меню, 'personal' = личный, 'family' = семейный, 'settings' = настройки
+    let personalTab = 'calendar';
+    let familyTab = 'calendar';
 
     let monthTasks = [];
+    let historyTasks = [];
     let monthExpenses = [];
     let weekMeals = [];
     let priceItems = [];
+    let notesList = [];
+    let pantryList = [];
+    let shoppingList = [];
+
     let priceSearchQuery = '';
+    let noteSearchQuery = '';
+    let noteTagFilter = 'Все';
+    let editingNoteId = null;
+    let pantryZoneFilter = 'Все';
     let shoppingListOpen = false;
     let groupDrawerOpen = false;
+    let catalogPickerOpen = false;
+    let catalogSearchQuery = '';
+    let toastMessage = '';
+    let notifiedTaskIds = new Set();
+
+    function applyAppearance(themeKey = 'telegram', modeKey = 'auto') {
+      const root = document.documentElement.style;
+      const t = THEMES[themeKey] || THEMES.telegram;
+      const m = COLOR_MODES[modeKey] || COLOR_MODES.auto;
+
+      if (t.btn) {
+        root.setProperty('--btn', t.btn);
+        root.setProperty('--btn-text', t.btnText);
+      } else {
+        root.removeProperty('--btn');
+        root.removeProperty('--btn-text');
+      }
+      root.setProperty('--accent-soft', t.soft);
+
+      if (m.bg) {
+        root.setProperty('--bg', m.bg);
+        root.setProperty('--sec-bg', m.secBg);
+        root.setProperty('--text', m.text);
+        root.setProperty('--hint', m.hint);
+      } else {
+        root.removeProperty('--bg');
+        root.removeProperty('--sec-bg');
+        root.removeProperty('--text');
+        root.removeProperty('--hint');
+      }
+    }
+
+    // Применяем сохранённую тему мгновенно до ответа сети
+    try {
+      const cached = JSON.parse(localStorage.getItem('planner_appearance') || '{}');
+      if (cached.theme || cached.color_mode) applyAppearance(cached.theme, cached.color_mode);
+    } catch {}
+
+    function showToast(msg) {
+      toastMessage = msg;
+      const existing = document.getElementById('toastBanner');
+      if (existing) {
+        existing.querySelector('span').textContent = msg;
+        return;
+      }
+      const banner = document.createElement('div');
+      banner.className = 'toast-banner';
+      banner.id = 'toastBanner';
+      banner.innerHTML = `<span>${escapeHtml(msg)}</span><button type="button">×</button>`;
+      banner.querySelector('button').onclick = () => {
+        toastMessage = '';
+        banner.remove();
+      };
+      app.prepend(banner);
+    }
 
     function toDateStr(y, m, d) {
       return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -534,9 +700,7 @@
     function formatWeekRange(mondayDate) {
       const sunday = new Date(mondayDate);
       sunday.setDate(mondayDate.getDate() + 6);
-      const startPart = `${mondayDate.getDate()} ${MONTHS_SHORT[mondayDate.getMonth()]}`;
-      const endPart = `${sunday.getDate()} ${MONTHS_SHORT[sunday.getMonth()]}`;
-      return `${startPart} — ${endPart}`;
+      return `${mondayDate.getDate()} ${MONTHS_SHORT[mondayDate.getMonth()]} — ${sunday.getDate()} ${MONTHS_SHORT[sunday.getMonth()]}`;
     }
 
     function formatRelativeDate(dateStr) {
@@ -545,13 +709,10 @@
       const todayStr = dateObjToStr(now);
       const yest = new Date(now);
       yest.setDate(now.getDate() - 1);
-      const yestStr = dateObjToStr(yest);
-
       if (dateStr === todayStr) return 'сегодня';
-      if (dateStr === yestStr) return 'вчера';
+      if (dateStr === dateObjToStr(yest)) return 'вчера';
       const [y, m, d] = dateStr.split('-').map(Number);
-      if (!y || !m || !d) return dateStr;
-      return `${d} ${MONTHS_SHORT[m - 1]}`;
+      return (!y || !m || !d) ? dateStr : `${d} ${MONTHS_SHORT[m - 1]}`;
     }
 
     function normalizeUrl(raw) {
@@ -586,10 +747,15 @@
     function generateInviteCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = '';
-      for (let i = 0; i < 6; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
-      }
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
       return code;
+    }
+
+    function getBestOfferInfo(priceItem) {
+      const offers = Array.isArray(priceItem?.offers) ? priceItem.offers : [];
+      if (!offers.length) return { store: null, price: null };
+      const sorted = [...offers].sort((a, b) => Number(a.price) - Number(b.price));
+      return { store: sorted[0].store || null, price: Number(sorted[0].price) || null };
     }
 
     async function init() {
@@ -599,7 +765,6 @@
         return;
       }
 
-      // Ищем пользователя или автоматически регистрируем нового
       let { data: existingUser, error } = await sb
         .from('users')
         .select('*')
@@ -614,6 +779,7 @@
       if (!existingUser) {
         const displayName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ').trim() || 'Участник';
         const pickColor = COLOR_PALETTE[Math.abs(Number(tgUser.id)) % COLOR_PALETTE.length];
+        const browserTz = -new Date().getTimezoneOffset();
         const { data: created, error: insErr } = await sb
           .from('users')
           .insert({
@@ -621,7 +787,8 @@
             name: displayName,
             color: pickColor,
             is_allowed: true,
-            family_id: null
+            family_id: null,
+            tz_offset_min: browserTz
           })
           .select()
           .single();
@@ -639,6 +806,11 @@
       }
 
       currentUser = existingUser;
+      applyAppearance(currentUser.theme, currentUser.color_mode);
+      try {
+        localStorage.setItem('planner_appearance', JSON.stringify({ theme: currentUser.theme, color_mode: currentUser.color_mode }));
+      } catch {}
+
       await refreshFamilyContext();
 
       if (tg?.BackButton) {
@@ -650,9 +822,7 @@
       sb.channel('planner-realtime')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, () => {
           if (currentMode === null) updateMenuBadges();
-          else if ((currentMode === 'family' && familyTab === 'calendar') || (currentMode === 'personal' && personalTab === 'calendar')) {
-            loadMonthTasks();
-          }
+          else if ((currentMode === 'family' && familyTab === 'calendar') || (currentMode === 'personal' && personalTab === 'calendar')) loadMonthTasks();
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'expenses' }, () => {
           if (currentMode === 'personal' && personalTab === 'finance') loadMonthExpenses();
@@ -661,9 +831,21 @@
           if (currentMode === 'family' && familyTab === 'meals') loadWeekMeals();
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'price_items' }, () => {
-          if ((currentMode === 'family' && familyTab === 'prices') || (currentMode === 'personal' && personalTab === 'prices')) {
-            loadPriceItems();
-          }
+          const active = currentMode === 'family' ? familyTab : personalTab;
+          if (active === 'prices') loadPriceItems();
+          if (active === 'shopping') loadShoppingItems();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'notes' }, () => {
+          const active = currentMode === 'family' ? familyTab : personalTab;
+          if (active === 'notes') loadNotes();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'pantry_items' }, () => {
+          const active = currentMode === 'family' ? familyTab : personalTab;
+          if (active === 'pantry') loadPantryItems();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'shopping_items' }, () => {
+          const active = currentMode === 'family' ? familyTab : personalTab;
+          if (active === 'shopping') loadShoppingItems();
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, async () => {
           if (currentUser?.family_id) {
@@ -673,13 +855,56 @@
         })
         .subscribe();
 
-      showMenu();
+      // Проверка ближайших напоминаний пока приложение открыто
+      checkInAppReminders();
+      setInterval(checkInAppReminders, 30000);
+
+      if (currentUser.start_screen === 'personal') {
+        await openPlanner('personal');
+      } else if (currentUser.start_screen === 'family' && currentUser.family_id) {
+        await openPlanner('family');
+      } else {
+        showMenu();
+      }
+    }
+
+    async function checkInAppReminders() {
+      if (!currentUser?.notify_enabled) return;
+      const now = new Date();
+      const todayStr = dateObjToStr(now);
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+
+      let filter = `and(is_shared.eq.false,author_id.eq.${currentUser.telegram_id})`;
+      if (currentUser.family_id) {
+        filter += `,and(is_shared.eq.true,family_id.eq.${currentUser.family_id})`;
+      }
+
+      const { data } = await sb
+        .from('tasks')
+        .select('*')
+        .eq('task_date', todayStr)
+        .eq('is_done', false)
+        .not('task_time', 'is', null)
+        .or(filter);
+
+      (data || []).forEach(t => {
+        if (notifiedTaskIds.has(t.id)) return;
+        const lead = t.remind_before_min != null ? Number(t.remind_before_min) : Number(currentUser.remind_before_min || 60);
+        if (lead <= 0) return;
+
+        const [hh, mm] = t.task_time.split(':').map(Number);
+        const taskMins = hh * 60 + mm;
+        const diff = taskMins - nowMins;
+        if (diff >= 0 && diff <= lead) {
+          notifiedTaskIds.add(t.id);
+          showToast(`🔔 Напоминание: «${t.title}» в ${t.task_time.slice(0, 5)}`);
+        }
+      });
     }
 
     async function refreshFamilyContext() {
       familyMembersMap = { [Number(currentUser.telegram_id)]: currentUser };
       currentFamily = null;
-
       if (!currentUser.family_id) return;
 
       const [{ data: fam }, { data: members }] = await Promise.all([
@@ -693,10 +918,10 @@
       }
 
       currentFamily = fam;
-      (members || []).forEach(m => {
-        familyMembersMap[Number(m.telegram_id)] = m;
-      });
+      (members || []).forEach(m => { familyMembersMap[Number(m.telegram_id)] = m; });
     }
+
+    /* ================= ГЛАВНОЕ МЕНЮ ================= */
 
     function showMenu() {
       currentMode = null;
@@ -704,21 +929,24 @@
       if (tg?.BackButton) tg.BackButton.hide();
 
       const famDesc = currentFamily
-        ? `${escapeHtml(currentFamily.name)} • календарь, рацион и цены`
+        ? `${escapeHtml(currentFamily.name)} • календарь, рацион, дом, покупки и цены`
         : 'Создайте свою группу или войдите по коду приглашения';
 
       app.innerHTML = `
         <div class="menu-screen">
-          <div class="menu-header">
-            <div class="menu-greeting">Привет, ${escapeHtml(currentUser.name)}!</div>
-            <div class="menu-subtitle">Выберите, какой планер открыть</div>
+          <div class="menu-top-row">
+            <div>
+              <div class="menu-greeting">Привет, ${escapeHtml(currentUser.name)}!</div>
+              <div class="menu-subtitle">Выберите, какой планер открыть</div>
+            </div>
+            <button type="button" class="settings-open-btn" id="openSettingsBtn">⚙️ Настройки</button>
           </div>
 
           <button class="menu-card" id="openPersonalBtn">
             <div class="menu-icon">👤</div>
             <div class="menu-info">
               <div class="menu-card-title">Личный планер</div>
-              <div class="menu-card-desc">Только ваши задачи, траты за месяц и цены</div>
+              <div class="menu-card-desc">Календарь, финансы, заметки, покупки и цены</div>
             </div>
             <span class="menu-badge empty-badge" id="personalBadge">...</span>
           </button>
@@ -734,6 +962,7 @@
         </div>
       `;
 
+      document.getElementById('openSettingsBtn').onclick = openSettings;
       document.getElementById('openPersonalBtn').onclick = () => openPlanner('personal');
       document.getElementById('openFamilyBtn').onclick = () => openPlanner('family');
 
@@ -780,11 +1009,219 @@
       }
     }
 
+    /* ================= ЭКРАН НАСТРОЕК ================= */
+
+    function openSettings() {
+      currentMode = 'settings';
+      if (tg?.BackButton) tg.BackButton.show();
+
+      const themeChips = Object.entries(THEMES).map(([key, val]) => `
+        <button type="button" class="theme-chip ${currentUser.theme === key ? 'active' : ''}" data-set-theme="${key}">
+          <span class="theme-swatch" style="background:${val.swatch}"></span>
+          <span>${val.label}</span>
+        </button>
+      `).join('');
+
+      const modeChips = Object.entries(COLOR_MODES).map(([key, val]) => `
+        <button type="button" class="theme-chip ${(currentUser.color_mode || 'auto') === key ? 'active' : ''}" data-set-mode="${key}">
+          <span>${val.label}</span>
+        </button>
+      `).join('');
+
+      const colorDots = COLOR_PALETTE.map(c => `
+        <button type="button" class="color-pick-btn ${currentUser.color === c ? 'active' : ''}" data-set-color="${c}" style="background:${c}"></button>
+      `).join('');
+
+      const tzOptions = [
+        { val: 120, label: 'UTC+2 (Калининград)' },
+        { val: 180, label: 'UTC+3 (Москва, СПб)' },
+        { val: 240, label: 'UTC+4 (Самара, Ижевск)' },
+        { val: 300, label: 'UTC+5 (Уфа, Екатеринбург)' },
+        { val: 360, label: 'UTC+6 (Омск)' },
+        { val: 420, label: 'UTC+7 (Красноярск, Новосибирск)' },
+        { val: 480, label: 'UTC+8 (Иркутск)' },
+        { val: 540, label: 'UTC+9 (Якутск)' },
+        { val: 600, label: 'UTC+10 (Владивосток)' }
+      ].map(z => `<option value="${z.val}" ${Number(currentUser.tz_offset_min) === z.val ? 'selected' : ''}>${z.label}</option>`).join('');
+
+      app.innerHTML = `
+        <div class="mode-bar">
+          <button class="back-btn" id="backToMenuBtn">← Меню</button>
+          <span class="mode-pill">⚙️ Настройки</span>
+        </div>
+
+        <div class="settings-list">
+          <div class="settings-card">
+            <h3>🎨 Цветовая тема</h3>
+            <div class="theme-grid">${themeChips}</div>
+            <h3 style="margin-top:4px">🌗 Фон интерфейса</h3>
+            <div class="theme-grid">${modeChips}</div>
+          </div>
+
+          <div class="settings-card">
+            <h3>👤 Профиль и метка в календаре</h3>
+            <input type="text" id="setUserName" value="${escapeHtml(currentUser.name)}" placeholder="Ваше имя" />
+            <div class="settings-hint">Цвет ваших точек и задач в семейном календаре:</div>
+            <div class="color-dots-row" id="setColorDots">${colorDots}</div>
+          </div>
+
+          <div class="settings-card">
+            <h3>🔔 Уведомления и напоминания</h3>
+            <label class="switch-row">
+              <span>Включить напоминания о событиях</span>
+              <input type="checkbox" id="setNotifyEnabled" ${currentUser.notify_enabled ? 'checked' : ''} />
+            </label>
+            <div class="form-row">
+              <span style="font-size:13.5px">Напоминать по умолчанию:</span>
+              <select id="setRemindBefore" style="width:auto">
+                <option value="15" ${Number(currentUser.remind_before_min) === 15 ? 'selected' : ''}>За 15 минут</option>
+                <option value="30" ${Number(currentUser.remind_before_min) === 30 ? 'selected' : ''}>За 30 минут</option>
+                <option value="60" ${Number(currentUser.remind_before_min) === 60 ? 'selected' : ''}>За 1 час</option>
+                <option value="120" ${Number(currentUser.remind_before_min) === 120 ? 'selected' : ''}>За 2 часа</option>
+                <option value="1440" ${Number(currentUser.remind_before_min) === 1440 ? 'selected' : ''}>За 1 день</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <span style="font-size:13.5px">Утренняя сводка планов:</span>
+              <input type="time" id="setDigestTime" value="${escapeHtml(currentUser.morning_digest_time || '09:00')}" style="width:auto" />
+            </div>
+            <div class="form-row">
+              <span style="font-size:13.5px">Часовой пояс:</span>
+              <select id="setTzOffset" style="width:auto">${tzOptions}</select>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h3>🚀 Удобство и данные</h3>
+            <div class="form-row">
+              <span style="font-size:13.5px">Открывать при запуске:</span>
+              <select id="setStartScreen" style="width:auto">
+                <option value="menu" ${currentUser.start_screen === 'menu' ? 'selected' : ''}>Главное меню</option>
+                <option value="personal" ${currentUser.start_screen === 'personal' ? 'selected' : ''}>Личный планер</option>
+                <option value="family" ${currentUser.start_screen === 'family' ? 'selected' : ''}>Семейный планер</option>
+              </select>
+            </div>
+            <button type="button" class="secondary-btn" id="exportDataBtn">📥 Скачать резервную копию (JSON)</button>
+          </div>
+
+          <button type="button" class="primary-btn" id="saveSettingsBtn">Сохранить настройки</button>
+        </div>
+      `;
+
+      document.getElementById('backToMenuBtn').onclick = showMenu;
+
+      let chosenTheme = currentUser.theme || 'telegram';
+      let chosenMode = currentUser.color_mode || 'auto';
+      let chosenColor = currentUser.color || '#2563eb';
+
+      document.querySelectorAll('[data-set-theme]').forEach(btn => {
+        btn.onclick = () => {
+          chosenTheme = btn.dataset.setTheme;
+          document.querySelectorAll('[data-set-theme]').forEach(b => b.classList.toggle('active', b === btn));
+          applyAppearance(chosenTheme, chosenMode);
+        };
+      });
+
+      document.querySelectorAll('[data-set-mode]').forEach(btn => {
+        btn.onclick = () => {
+          chosenMode = btn.dataset.setMode;
+          document.querySelectorAll('[data-set-mode]').forEach(b => b.classList.toggle('active', b === btn));
+          applyAppearance(chosenTheme, chosenMode);
+        };
+      });
+
+      document.querySelectorAll('[data-set-color]').forEach(btn => {
+        btn.onclick = () => {
+          chosenColor = btn.dataset.setColor;
+          document.querySelectorAll('[data-set-color]').forEach(b => b.classList.toggle('active', b === btn));
+        };
+      });
+
+      document.getElementById('exportDataBtn').onclick = async () => {
+        const btn = document.getElementById('exportDataBtn');
+        btn.disabled = true;
+        btn.textContent = 'Собираем архив...';
+
+        const [tRes, eRes, nRes, pRes, prRes] = await Promise.all([
+          sb.from('tasks').select('*').eq('author_id', currentUser.telegram_id),
+          sb.from('expenses').select('*').eq('user_id', currentUser.telegram_id),
+          sb.from('notes').select('*').eq('author_id', currentUser.telegram_id),
+          sb.from('pantry_items').select('*').eq('author_id', currentUser.telegram_id),
+          sb.from('price_items').select('*').eq('author_id', currentUser.telegram_id)
+        ]);
+
+        const backup = {
+          exported_at: new Date().toISOString(),
+          user: currentUser,
+          tasks: tRes.data || [],
+          expenses: eRes.data || [],
+          notes: nRes.data || [],
+          pantry: pRes.data || [],
+          prices: prRes.data || []
+        };
+
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `planner-backup-${dateObjToStr(new Date())}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        btn.disabled = false;
+        btn.textContent = '✓ Файл сохранён';
+      };
+
+      document.getElementById('saveSettingsBtn').onclick = async () => {
+        const btn = document.getElementById('saveSettingsBtn');
+        const newName = document.getElementById('setUserName').value.trim() || currentUser.name;
+        const notifyEnabled = document.getElementById('setNotifyEnabled').checked;
+        const remindBefore = Number(document.getElementById('setRemindBefore').value);
+        const digestTime = document.getElementById('setDigestTime').value || '09:00';
+        const tzOffset = Number(document.getElementById('setTzOffset').value);
+        const startScreen = document.getElementById('setStartScreen').value;
+
+        btn.disabled = true;
+
+        const updates = {
+          name: newName,
+          color: chosenColor,
+          theme: chosenTheme,
+          color_mode: chosenMode,
+          notify_enabled: notifyEnabled,
+          remind_before_min: remindBefore,
+          morning_digest_time: digestTime,
+          tz_offset_min: tzOffset,
+          start_screen: startScreen
+        };
+
+        const { error } = await sb.from('users').update(updates).eq('telegram_id', currentUser.telegram_id);
+        btn.disabled = false;
+
+        if (!error) {
+          Object.assign(currentUser, updates);
+          familyMembersMap[Number(currentUser.telegram_id)] = currentUser;
+          try {
+            localStorage.setItem('planner_appearance', JSON.stringify({ theme: chosenTheme, color_mode: chosenMode }));
+          } catch {}
+          showMenu();
+          showToast('✓ Настройки сохранены');
+        }
+      };
+    }
+
+    /* ================= ОСНОВНОЙ ЭКРАН ПЛАНЕРА ================= */
+
     async function openPlanner(mode) {
       currentMode = mode;
       personalTab = 'calendar';
       familyTab = 'calendar';
       priceSearchQuery = '';
+      noteSearchQuery = '';
+      noteTagFilter = 'Все';
+      editingNoteId = null;
+      pantryZoneFilter = 'Все';
+      catalogPickerOpen = false;
       viewYear = today.getFullYear();
       viewMonth = today.getMonth();
       selectedDate = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
@@ -797,7 +1234,6 @@
     async function renderPlannerScreen() {
       const isFamily = currentMode === 'family';
 
-      // Если выбран семейный планер, но пользователь ещё не создал и не вступил в группу
       if (isFamily && !currentUser.family_id) {
         renderFamilySetupScreen();
         return;
@@ -806,21 +1242,27 @@
       const activeTab = isFamily ? familyTab : personalTab;
       const isMeals = isFamily && activeTab === 'meals';
       const isFinance = !isFamily && activeTab === 'finance';
-      const isPrices = activeTab === 'prices';
+      const isCalendar = activeTab === 'calendar';
 
       const tabsHtml = isFamily
         ? `
           <div class="tabs">
-            <button class="tab-btn ${familyTab === 'calendar' ? 'active' : ''}" id="tabFamCalendar">📅 Календарь</button>
-            <button class="tab-btn ${familyTab === 'meals' ? 'active' : ''}" id="tabFamMeals">🍽️ Рацион</button>
-            <button class="tab-btn ${familyTab === 'prices' ? 'active' : ''}" id="tabFamPrices">🏷️ Цены</button>
+            <button class="tab-btn ${familyTab === 'calendar' ? 'active' : ''}" data-tab="calendar">📅 Календарь</button>
+            <button class="tab-btn ${familyTab === 'meals' ? 'active' : ''}" data-tab="meals">🍽️ Рацион</button>
+            <button class="tab-btn ${familyTab === 'notes' ? 'active' : ''}" data-tab="notes">📝 Заметки</button>
+            <button class="tab-btn ${familyTab === 'shopping' ? 'active' : ''}" data-tab="shopping">🛒 Покупки</button>
+            <button class="tab-btn ${familyTab === 'prices' ? 'active' : ''}" data-tab="prices">🏷️ Цены</button>
+            <button class="tab-btn ${familyTab === 'pantry' ? 'active' : ''}" data-tab="pantry">🥫 Дома</button>
           </div>
         `
         : `
           <div class="tabs">
-            <button class="tab-btn ${personalTab === 'calendar' ? 'active' : ''}" id="tabPerCalendar">📅 Календарь</button>
-            <button class="tab-btn ${personalTab === 'finance' ? 'active' : ''}" id="tabPerFinance">💰 Финансы</button>
-            <button class="tab-btn ${personalTab === 'prices' ? 'active' : ''}" id="tabPerPrices">🏷️ Цены</button>
+            <button class="tab-btn ${personalTab === 'calendar' ? 'active' : ''}" data-tab="calendar">📅 Календарь</button>
+            <button class="tab-btn ${personalTab === 'finance' ? 'active' : ''}" data-tab="finance">💰 Финансы</button>
+            <button class="tab-btn ${personalTab === 'notes' ? 'active' : ''}" data-tab="notes">📝 Заметки</button>
+            <button class="tab-btn ${personalTab === 'shopping' ? 'active' : ''}" data-tab="shopping">🛒 Покупки</button>
+            <button class="tab-btn ${personalTab === 'prices' ? 'active' : ''}" data-tab="prices">🏷️ Цены</button>
+            <button class="tab-btn ${personalTab === 'pantry' ? 'active' : ''}" data-tab="pantry">🥫 Дома</button>
           </div>
         `;
 
@@ -857,14 +1299,15 @@
         </div>
       ` : '';
 
+      const showPeriodBar = isCalendar || isMeals || isFinance;
       const periodLabel = isMeals ? formatWeekRange(viewWeekStart) : `${MONTHS[viewMonth]} ${viewYear}`;
-      const periodBarHtml = isPrices ? '' : `
+      const periodBarHtml = showPeriodBar ? `
         <div class="top-bar">
           <button class="nav-btn" id="prevPeriod">‹</button>
           <div class="month-title" id="periodTitle">${periodLabel}</div>
           <button class="nav-btn" id="nextPeriod">›</button>
         </div>
-      `;
+      ` : '';
 
       app.innerHTML = `
         <div class="mode-bar">
@@ -899,11 +1342,8 @@
         document.getElementById('shareInviteBtn').onclick = () => {
           const shareText = `Привет! Присоединяйся к нашему семейному планеру в боте. Открой «Семейный планер» → «Войти по коду» и введи код: ${currentFamily.invite_code}`;
           const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(BOT_URL)}&text=${encodeURIComponent(shareText)}`;
-          if (tg?.openTelegramLink) {
-            tg.openTelegramLink(shareUrl);
-          } else {
-            window.open(shareUrl, '_blank');
-          }
+          if (tg?.openTelegramLink) tg.openTelegramLink(shareUrl);
+          else window.open(shareUrl, '_blank');
         };
         document.getElementById('leaveFamilyBtn').onclick = () => {
           const doLeave = async () => {
@@ -914,61 +1354,50 @@
             renderPlannerScreen();
           };
           if (tg?.showConfirm && tg.isVersionAtLeast?.('6.2')) {
-            tg.showConfirm('Выйти из текущей семейной группы? Данные группы останутся у остальных участников.', ok => { if (ok) doLeave(); });
+            tg.showConfirm('Выйти из текущей семейной группы? Данные останутся у остальных участников.', ok => { if (ok) doLeave(); });
           } else if (confirm('Выйти из текущей семейной группы?')) {
             doLeave();
           }
         };
       }
 
-      if (!isPrices) {
+      if (showPeriodBar) {
         document.getElementById('prevPeriod').onclick = () => changePeriod(-1);
         document.getElementById('nextPeriod').onclick = () => changePeriod(1);
       }
 
-      if (isFamily) {
-        document.getElementById('tabFamCalendar').onclick = async () => {
-          if (familyTab === 'calendar') return;
-          familyTab = 'calendar';
+      document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+        btn.onclick = async () => {
+          const nextTab = btn.dataset.tab;
+          if (isFamily) {
+            if (familyTab === nextTab) return;
+            familyTab = nextTab;
+          } else {
+            if (personalTab === nextTab) return;
+            personalTab = nextTab;
+          }
+          editingNoteId = null;
+          catalogPickerOpen = false;
           await renderPlannerScreen();
         };
-        document.getElementById('tabFamMeals').onclick = async () => {
-          if (familyTab === 'meals') return;
-          familyTab = 'meals';
-          await renderPlannerScreen();
-        };
-        document.getElementById('tabFamPrices').onclick = async () => {
-          if (familyTab === 'prices') return;
-          familyTab = 'prices';
-          priceSearchQuery = '';
-          await renderPlannerScreen();
-        };
-      } else {
-        document.getElementById('tabPerCalendar').onclick = async () => {
-          if (personalTab === 'calendar') return;
-          personalTab = 'calendar';
-          await renderPlannerScreen();
-        };
-        document.getElementById('tabPerFinance').onclick = async () => {
-          if (personalTab === 'finance') return;
-          personalTab = 'finance';
-          await renderPlannerScreen();
-        };
-        document.getElementById('tabPerPrices').onclick = async () => {
-          if (personalTab === 'prices') return;
-          personalTab = 'prices';
-          priceSearchQuery = '';
-          await renderPlannerScreen();
-        };
-      }
+      });
 
-      if (isPrices) {
+      if (activeTab === 'prices') {
         renderPricesShell();
         await loadPriceItems();
-      } else if (isMeals) {
+      } else if (activeTab === 'shopping') {
+        renderShoppingShell();
+        await loadShoppingItems();
+      } else if (activeTab === 'pantry') {
+        renderPantryShell();
+        await loadPantryItems();
+      } else if (activeTab === 'notes') {
+        renderNotesShell();
+        await loadNotes();
+      } else if (activeTab === 'meals') {
         renderMealsShell();
         await loadWeekMeals();
-      } else if (isFinance) {
+      } else if (activeTab === 'finance') {
         renderFinanceShell();
         await loadMonthExpenses();
       } else {
@@ -1024,7 +1453,7 @@
         await sb.from('users').update({ family_id: fam.id }).eq('telegram_id', currentUser.telegram_id);
         currentUser.family_id = fam.id;
         await refreshFamilyContext();
-        groupDrawerOpen = true; // Сразу открываем панель с кодом приглашения
+        groupDrawerOpen = true;
         await renderPlannerScreen();
       };
 
@@ -1037,19 +1466,13 @@
         }
 
         btn.disabled = true;
-        const { data: fam } = await sb
-          .from('families')
-          .select('*')
-          .eq('invite_code', code)
-          .maybeSingle();
-
+        const { data: fam } = await sb.from('families').select('*').eq('invite_code', code).maybeSingle();
         if (!fam) {
           btn.disabled = false;
-          alert('Группа с таким кодом не найдена. Проверьте буквы и цифры.');
+          alert('Группа с таким кодом не найдена.');
           return;
         }
 
-        // Проверяем, чтобы цвет точки не совпал с уже состоящим участником
         const { data: existingMembers } = await sb.from('users').select('color').eq('family_id', fam.id);
         const usedColors = new Set((existingMembers || []).map(m => m.color));
         let newColor = currentUser.color;
@@ -1057,11 +1480,7 @@
           newColor = COLOR_PALETTE.find(c => !usedColors.has(c)) || newColor;
         }
 
-        await sb
-          .from('users')
-          .update({ family_id: fam.id, color: newColor })
-          .eq('telegram_id', currentUser.telegram_id);
-
+        await sb.from('users').update({ family_id: fam.id, color: newColor }).eq('telegram_id', currentUser.telegram_id);
         currentUser.family_id = fam.id;
         currentUser.color = newColor;
         await refreshFamilyContext();
@@ -1100,7 +1519,7 @@
       }
     }
 
-    /* ================= КАЛЕНДАРЬ ================= */
+    /* ================= 1. КАЛЕНДАРЬ + ПРЕДЛОЖЕНИЯ ПО ДНЯМ НЕДЕЛИ ================= */
 
     function renderCalendarShell() {
       const isFamily = currentMode === 'family';
@@ -1121,6 +1540,7 @@
           </div>
           <div class="days" id="daysGrid"></div>
         </div>
+        <div id="weekdaySuggestions"></div>
         <div class="section-header">
           <h2 id="selectedDayTitle"></h2>
           <button class="add-btn" id="toggleFormBtn">+ Добавить</button>
@@ -1128,8 +1548,19 @@
         <form class="form-box" id="taskForm">
           <input type="text" id="taskTitle" placeholder="Что запланировано?" required />
           <div class="form-row">
-            <label for="taskTime">Время (необязательно):</label>
+            <label for="taskTime">Время:</label>
             <input type="time" id="taskTime" style="width:auto" />
+          </div>
+          <div class="form-row">
+            <label for="taskRemind">Напоминание:</label>
+            <select id="taskRemind" style="width:auto">
+              <option value="default">По умолчанию</option>
+              <option value="0">Без напоминания</option>
+              <option value="15">За 15 минут</option>
+              <option value="60">За 1 час</option>
+              <option value="120">За 2 часа</option>
+              <option value="1440">За 1 день</option>
+            </select>
           </div>
           <textarea id="taskNotes" placeholder="Комментарий или детали..."></textarea>
           <div class="form-actions">
@@ -1156,18 +1587,29 @@
       const lastDay = new Date(viewYear, viewMonth + 1, 0).getDate();
       const end = toDateStr(viewYear, viewMonth, lastDay);
 
-      let query = sb.from('tasks').select('*').gte('task_date', start).lte('task_date', end);
+      // Загружаем задачи за последние 120 дней для умных подсказок по дням недели
+      const histStartObj = new Date(today);
+      histStartObj.setDate(today.getDate() - 120);
+      const histStart = dateObjToStr(histStartObj);
+
+      let monthQuery = sb.from('tasks').select('*').gte('task_date', start).lte('task_date', end);
+      let histQuery = sb.from('tasks').select('title, task_date, task_time').gte('task_date', histStart).lte('task_date', end);
+
       if (currentMode === 'family') {
         if (!currentUser.family_id) return;
-        query = query.eq('is_shared', true).eq('family_id', currentUser.family_id);
+        monthQuery = monthQuery.eq('is_shared', true).eq('family_id', currentUser.family_id);
+        histQuery = histQuery.eq('is_shared', true).eq('family_id', currentUser.family_id);
       } else {
-        query = query.eq('is_shared', false).eq('author_id', currentUser.telegram_id);
+        monthQuery = monthQuery.eq('is_shared', false).eq('author_id', currentUser.telegram_id);
+        histQuery = histQuery.eq('is_shared', false).eq('author_id', currentUser.telegram_id);
       }
 
-      const { data, error } = await query;
-      if (!error) {
-        monthTasks = data || [];
+      const [mRes, hRes] = await Promise.all([monthQuery, histQuery]);
+      if (!mRes.error) {
+        monthTasks = mRes.data || [];
+        historyTasks = hRes.data || monthTasks;
         renderCalendar();
+        renderWeekdaySuggestions();
         renderDayTasks();
       }
     }
@@ -1181,9 +1623,7 @@
       const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
       const todayStr = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
 
-      for (let i = 0; i < firstWeekday; i++) {
-        grid.appendChild(document.createElement('div'));
-      }
+      for (let i = 0; i < firstWeekday; i++) grid.appendChild(document.createElement('div'));
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dateStr = toDateStr(viewYear, viewMonth, d);
@@ -1201,10 +1641,84 @@
         cell.onclick = () => {
           selectedDate = dateStr;
           renderCalendar();
+          renderWeekdaySuggestions();
           renderDayTasks();
         };
         grid.appendChild(cell);
       }
+    }
+
+    function renderWeekdaySuggestions() {
+      const box = document.getElementById('weekdaySuggestions');
+      if (!box) return;
+
+      const [sy, sm, sd] = selectedDate.split('-').map(Number);
+      const targetDow = new Date(sy, sm - 1, sd).getDay();
+      const existingTitles = new Set(
+        monthTasks
+          .filter(t => t.task_date === selectedDate)
+          .map(t => t.title.trim().toLowerCase())
+      );
+
+      const stats = {};
+      historyTasks.forEach(item => {
+        if (!item.task_date || item.task_date === selectedDate) return;
+        const [iy, im, id] = item.task_date.split('-').map(Number);
+        const dow = new Date(iy, im - 1, id).getDay();
+        if (dow !== targetDow) return;
+
+        const cleanTitle = item.title.trim();
+        const key = cleanTitle.toLowerCase();
+        if (!key || existingTitles.has(key)) return;
+
+        if (!stats[key]) {
+          stats[key] = { title: cleanTitle, count: 0, time: item.task_time || null };
+        }
+        stats[key].count += 1;
+        if (item.task_time && !stats[key].time) stats[key].time = item.task_time;
+      });
+
+      const suggestions = Object.values(stats)
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 5);
+
+      if (!suggestions.length) {
+        box.innerHTML = '';
+        return;
+      }
+
+      const dayNamesGen = ['воскресеньям', 'понедельникам', 'вторникам', 'средам', 'четвергам', 'пятницам', 'субботам'];
+      box.innerHTML = `
+        <div class="suggestions-box">
+          <div class="suggestions-title">💡 Было по ${dayNamesGen[targetDow]} (нажмите, чтобы добавить):</div>
+          <div class="suggestions-chips">
+            ${suggestions.map((s, idx) => `
+              <button type="button" class="sug-chip" data-sug-idx="${idx}">
+                <span>+ ${escapeHtml(s.title)}</span>
+                ${s.time ? `<small style="color:var(--hint)">${s.time.slice(0, 5)}</small>` : ''}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      box.querySelectorAll('[data-sug-idx]').forEach(btn => {
+        btn.onclick = async () => {
+          const item = suggestions[Number(btn.dataset.sugIdx)];
+          if (!item) return;
+          btn.disabled = true;
+          const isFamily = currentMode === 'family';
+          await sb.from('tasks').insert({
+            author_id: currentUser.telegram_id,
+            family_id: isFamily ? currentUser.family_id : null,
+            title: item.title,
+            task_date: selectedDate,
+            task_time: item.time || null,
+            is_shared: isFamily
+          });
+          await loadMonthTasks();
+        };
+      });
     }
 
     function renderDayTasks() {
@@ -1234,6 +1748,7 @@
       list.innerHTML = tasks.map(t => {
         const author = familyMembersMap[Number(t.author_id)] || { name: 'Участник', color: '#3b82f6' };
         const timeStr = t.task_time ? `🕒 ${t.task_time.slice(0, 5)}` : '';
+        const hasRemind = t.task_time && (t.remind_before_min !== 0);
         const canDelete = Number(t.author_id) === Number(currentUser.telegram_id);
 
         const metaParts = [];
@@ -1241,6 +1756,7 @@
           metaParts.push(`<span class="dot" style="background:${escapeHtml(author.color)}"></span><span>${escapeHtml(author.name)}</span>`);
         }
         if (timeStr) metaParts.push(`<span>${timeStr}</span>`);
+        if (hasRemind) metaParts.push(`<span>🔔</span>`);
 
         return `
           <div class="task-card ${t.is_done ? 'done' : ''}">
@@ -1282,6 +1798,7 @@
       e.preventDefault();
       const title = document.getElementById('taskTitle').value.trim();
       const timeVal = document.getElementById('taskTime').value;
+      const remindVal = document.getElementById('taskRemind').value;
       const notes = document.getElementById('taskNotes').value.trim();
       if (!title) return;
 
@@ -1296,6 +1813,7 @@
         notes: notes || null,
         task_date: selectedDate,
         task_time: timeVal || null,
+        remind_before_min: remindVal === 'default' ? null : Number(remindVal),
         is_shared: isFamily
       });
 
@@ -1308,7 +1826,649 @@
       }
     }
 
-    /* ================= РАЦИОН НА НЕДЕЛЮ ================= */
+    /* ================= 2. ЗАМЕТКИ ================= */
+
+    function renderNotesShell() {
+      const tagOptions = NOTE_TAGS.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      const filterChips = ['Все', ...NOTE_TAGS].map(t => `
+        <button type="button" class="filter-chip ${noteTagFilter === t ? 'active' : ''}" data-note-filter="${escapeHtml(t)}">${escapeHtml(t)}</button>
+      `).join('');
+
+      document.getElementById('tabContent').innerHTML = `
+        <div class="section-header">
+          <h2>Заметки</h2>
+          <button class="add-btn" id="toggleNoteFormBtn">+ Новая заметка</button>
+        </div>
+
+        <form class="form-box" id="noteForm">
+          <input type="text" id="noteTitle" placeholder="Заголовок заметки" required />
+          <select id="noteTag">${tagOptions}</select>
+          <textarea id="noteContent" placeholder="Текст заметки, список или важная информация..."></textarea>
+          <label class="form-row" style="justify-content:flex-start; cursor:pointer;">
+            <input type="checkbox" id="notePinned" />
+            <span>📌 Закрепить сверху</span>
+          </label>
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" id="cancelNoteFormBtn">Отмена</button>
+            <button type="submit" class="btn-save" id="saveNoteBtn">Сохранить</button>
+          </div>
+        </form>
+
+        <input type="search" class="search-input" id="noteSearch" placeholder="🔍 Поиск по заметкам..." value="${escapeHtml(noteSearchQuery)}" />
+        <div class="filter-strip" id="noteFilterStrip">${filterChips}</div>
+        <div class="item-list" id="notesContainer"></div>
+      `;
+
+      document.getElementById('toggleNoteFormBtn').onclick = () => {
+        editingNoteId = null;
+        document.getElementById('noteForm').reset();
+        document.getElementById('noteForm').classList.toggle('open');
+        document.getElementById('noteTitle').focus();
+      };
+      document.getElementById('cancelNoteFormBtn').onclick = () => {
+        editingNoteId = null;
+        document.getElementById('noteForm').classList.remove('open');
+      };
+      document.getElementById('noteForm').onsubmit = handleSaveNote;
+
+      document.getElementById('noteSearch').oninput = (e) => {
+        noteSearchQuery = e.target.value;
+        renderNotesList();
+      };
+
+      document.querySelectorAll('[data-note-filter]').forEach(btn => {
+        btn.onclick = () => {
+          noteTagFilter = btn.dataset.noteFilter;
+          document.querySelectorAll('[data-note-filter]').forEach(b => b.classList.toggle('active', b === btn));
+          renderNotesList();
+        };
+      });
+    }
+
+    async function loadNotes() {
+      const isFamily = currentMode === 'family';
+      const activeTab = isFamily ? familyTab : personalTab;
+      if (activeTab !== 'notes') return;
+
+      let query = sb.from('notes').select('*').order('is_pinned', { ascending: false }).order('id', { ascending: false });
+      if (isFamily) {
+        if (!currentUser.family_id) return;
+        query = query.eq('is_shared', true).eq('family_id', currentUser.family_id);
+      } else {
+        query = query.eq('is_shared', false).eq('author_id', currentUser.telegram_id);
+      }
+
+      const { data, error } = await query;
+      if (!error) {
+        notesList = data || [];
+        renderNotesList();
+      }
+    }
+
+    function renderNotesList() {
+      const listEl = document.getElementById('notesContainer');
+      if (!listEl) return;
+
+      const q = noteSearchQuery.trim().toLowerCase();
+      const filtered = notesList.filter(n => {
+        const matchTag = noteTagFilter === 'Все' || n.tag === noteTagFilter;
+        const matchText = !q || n.title.toLowerCase().includes(q) || (n.content || '').toLowerCase().includes(q);
+        return matchTag && matchText;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty">Заметок пока нет — создайте первую</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(n => {
+        const author = familyMembersMap[Number(n.author_id)];
+        return `
+          <div class="note-card ${n.is_pinned ? 'pinned' : ''}">
+            <div class="note-head">
+              <div class="note-title">${n.is_pinned ? '📌 ' : ''}${escapeHtml(n.title)}</div>
+              <div style="display:flex; align-items:center; gap:2px; flex-shrink:0;">
+                <button type="button" class="icon-btn" data-pin-note="${n.id}" title="Закрепить">${n.is_pinned ? '📍' : '📌'}</button>
+                <button type="button" class="icon-btn" data-edit-note="${n.id}" title="Редактировать">✎</button>
+                <button type="button" class="del-btn" data-del-note="${n.id}" title="Удалить">×</button>
+              </div>
+            </div>
+            ${n.content ? `<div class="note-content">${escapeHtml(n.content)}</div>` : ''}
+            <div class="note-foot">
+              <span class="note-tag">${escapeHtml(n.tag || 'Общее')}</span>
+              <span>${currentMode === 'family' && author ? escapeHtml(author.name) : ''}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-pin-note]').forEach(btn => {
+        btn.onclick = async () => {
+          const note = notesList.find(x => Number(x.id) === Number(btn.dataset.pinNote));
+          if (!note) return;
+          await sb.from('notes').update({ is_pinned: !note.is_pinned }).eq('id', note.id);
+          loadNotes();
+        };
+      });
+
+      listEl.querySelectorAll('[data-edit-note]').forEach(btn => {
+        btn.onclick = () => {
+          const note = notesList.find(x => Number(x.id) === Number(btn.dataset.editNote));
+          if (!note) return;
+          editingNoteId = note.id;
+          document.getElementById('noteTitle').value = note.title;
+          document.getElementById('noteTag').value = note.tag || 'Общее';
+          document.getElementById('noteContent').value = note.content || '';
+          document.getElementById('notePinned').checked = Boolean(note.is_pinned);
+          const form = document.getElementById('noteForm');
+          form.classList.add('open');
+          form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+      });
+
+      listEl.querySelectorAll('[data-del-note]').forEach(btn => {
+        btn.onclick = () => {
+          const id = Number(btn.dataset.delNote);
+          const remove = async () => {
+            await sb.from('notes').delete().eq('id', id);
+            loadNotes();
+          };
+          if (tg?.showConfirm && tg.isVersionAtLeast?.('6.2')) {
+            tg.showConfirm('Удалить эту заметку?', ok => { if (ok) remove(); });
+          } else if (confirm('Удалить эту заметку?')) {
+            remove();
+          }
+        };
+      });
+    }
+
+    async function handleSaveNote(e) {
+      e.preventDefault();
+      const title = document.getElementById('noteTitle').value.trim();
+      const tag = document.getElementById('noteTag').value;
+      const content = document.getElementById('noteContent').value.trim();
+      const isPinned = document.getElementById('notePinned').checked;
+      if (!title) return;
+
+      const btn = document.getElementById('saveNoteBtn');
+      btn.disabled = true;
+
+      if (editingNoteId) {
+        await sb.from('notes').update({
+          title, tag, content: content || null, is_pinned: isPinned, updated_at: new Date().toISOString()
+        }).eq('id', editingNoteId);
+      } else {
+        const isFamily = currentMode === 'family';
+        await sb.from('notes').insert({
+          author_id: currentUser.telegram_id,
+          family_id: isFamily ? currentUser.family_id : null,
+          is_shared: isFamily,
+          title,
+          tag,
+          content: content || null,
+          is_pinned: isPinned
+        });
+      }
+
+      btn.disabled = false;
+      editingNoteId = null;
+      document.getElementById('noteForm').reset();
+      document.getElementById('noteForm').classList.remove('open');
+      loadNotes();
+    }
+
+    /* ================= 3. ПРОДУКТЫ ДОМА ================= */
+
+    function renderPantryShell() {
+      const zoneOptions = PANTRY_ZONES.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join('');
+      const filterChips = ['Все', '⚠️ Заканчивается', ...PANTRY_ZONES].map(z => `
+        <button type="button" class="filter-chip ${pantryZoneFilter === z ? 'active' : ''}" data-pantry-filter="${escapeHtml(z)}">${escapeHtml(z)}</button>
+      `).join('');
+
+      document.getElementById('tabContent').innerHTML = `
+        <div class="section-header">
+          <h2>Что есть дома</h2>
+          <button class="add-btn" id="togglePantryBtn">+ Добавить продукт</button>
+        </div>
+
+        <form class="form-box" id="pantryForm">
+          <input type="text" id="pantryName" placeholder="Название (например, Молоко, Гречка, Порошок)" required />
+          <div class="form-grid-2">
+            <select id="pantryZone">${zoneOptions}</select>
+            <input type="text" id="pantryQty" placeholder="Остаток (2 шт, 500 г)" />
+          </div>
+          <div class="form-row">
+            <label for="pantryExp">Срок годности (необязательно):</label>
+            <input type="date" id="pantryExp" style="width:auto" />
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" id="cancelPantryBtn">Отмена</button>
+            <button type="submit" class="btn-save" id="savePantryBtn">Сохранить</button>
+          </div>
+        </form>
+
+        <div class="filter-strip">${filterChips}</div>
+        <div class="item-list" id="pantryContainer"></div>
+      `;
+
+      document.getElementById('togglePantryBtn').onclick = () => {
+        document.getElementById('pantryForm').classList.toggle('open');
+        document.getElementById('pantryName').focus();
+      };
+      document.getElementById('cancelPantryBtn').onclick = () => {
+        document.getElementById('pantryForm').classList.remove('open');
+      };
+      document.getElementById('pantryForm').onsubmit = handleAddPantry;
+
+      document.querySelectorAll('[data-pantry-filter]').forEach(btn => {
+        btn.onclick = () => {
+          pantryZoneFilter = btn.dataset.pantryFilter;
+          document.querySelectorAll('[data-pantry-filter]').forEach(b => b.classList.toggle('active', b === btn));
+          renderPantryList();
+        };
+      });
+    }
+
+    async function loadPantryItems() {
+      const isFamily = currentMode === 'family';
+      const activeTab = isFamily ? familyTab : personalTab;
+      if (activeTab !== 'pantry') return;
+
+      let query = sb.from('pantry_items').select('*').order('status', { ascending: false }).order('id', { ascending: false });
+      if (isFamily) {
+        if (!currentUser.family_id) return;
+        query = query.eq('is_shared', true).eq('family_id', currentUser.family_id);
+      } else {
+        query = query.eq('is_shared', false).eq('author_id', currentUser.telegram_id);
+      }
+
+      const { data, error } = await query;
+      if (!error) {
+        pantryList = data || [];
+        renderPantryList();
+      }
+    }
+
+    function renderPantryList() {
+      const listEl = document.getElementById('pantryContainer');
+      if (!listEl) return;
+
+      const filtered = pantryList.filter(p => {
+        if (pantryZoneFilter === 'Все') return true;
+        if (pantryZoneFilter === '⚠️ Заканчивается') return p.status === 'low';
+        return p.zone === pantryZoneFilter;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty">В этой категории продуктов пока нет</div>`;
+        return;
+      }
+
+      const todayMs = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+
+      listEl.innerHTML = filtered.map(item => {
+        const isLow = item.status === 'low';
+        let expBadge = '';
+        let expWarn = false;
+
+        if (item.expires_at) {
+          const [ey, em, ed] = item.expires_at.split('-').map(Number);
+          const expMs = new Date(ey, em - 1, ed).getTime();
+          const diffDays = Math.round((expMs - todayMs) / 86400000);
+          if (diffDays < 0) {
+            expWarn = true;
+            expBadge = `<span class="pantry-badge warn">просрочено!</span>`;
+          } else if (diffDays <= 3) {
+            expWarn = true;
+            expBadge = `<span class="pantry-badge warn">до ${ed} ${MONTHS_SHORT[em - 1]}</span>`;
+          } else {
+            expBadge = `<span class="pantry-badge">до ${ed} ${MONTHS_SHORT[em - 1]}</span>`;
+          }
+        }
+
+        return `
+          <div class="pantry-card ${isLow ? 'low' : ''} ${expWarn ? 'exp-warn' : ''}">
+            <div class="pantry-body">
+              <div class="pantry-title">${escapeHtml(item.name)}</div>
+              <div class="pantry-meta">
+                <span>${escapeHtml(item.zone)}</span>
+                ${item.quantity ? `<span class="pantry-badge">${escapeHtml(item.quantity)}</span>` : ''}
+                ${expBadge}
+              </div>
+            </div>
+            <div class="pantry-actions">
+              <div class="pantry-btn-row">
+                <button type="button" class="tiny-pill" data-toggle-pantry="${item.id}">
+                  ${isLow ? '⚠️ Мало' : '✅ Есть'}
+                </button>
+                <button type="button" class="del-btn" data-del-pantry="${item.id}" title="Удалить">×</button>
+              </div>
+              <button type="button" class="tiny-pill accent" data-pantry-to-shop="${item.id}">🛒 В покупки</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-toggle-pantry]').forEach(btn => {
+        btn.onclick = async () => {
+          const item = pantryList.find(p => Number(p.id) === Number(btn.dataset.togglePantry));
+          if (!item) return;
+          const nextStatus = item.status === 'low' ? 'ok' : 'low';
+          await sb.from('pantry_items').update({ status: nextStatus }).eq('id', item.id);
+          loadPantryItems();
+        };
+      });
+
+      listEl.querySelectorAll('[data-pantry-to-shop]').forEach(btn => {
+        btn.onclick = async () => {
+          const item = pantryList.find(p => Number(p.id) === Number(btn.dataset.pantryToShop));
+          if (!item) return;
+          btn.disabled = true;
+          await addProductToShoppingByName(item.name, '');
+          btn.textContent = '✓ В списке';
+        };
+      });
+
+      listEl.querySelectorAll('[data-del-pantry]').forEach(btn => {
+        btn.onclick = async () => {
+          await sb.from('pantry_items').delete().eq('id', Number(btn.dataset.delPantry));
+          loadPantryItems();
+        };
+      });
+    }
+
+    async function handleAddPantry(e) {
+      e.preventDefault();
+      const name = document.getElementById('pantryName').value.trim();
+      const zone = document.getElementById('pantryZone').value;
+      const quantity = document.getElementById('pantryQty').value.trim();
+      const expiresAt = document.getElementById('pantryExp').value;
+      if (!name) return;
+
+      const isFamily = currentMode === 'family';
+      const btn = document.getElementById('savePantryBtn');
+      btn.disabled = true;
+
+      await sb.from('pantry_items').insert({
+        author_id: currentUser.telegram_id,
+        family_id: isFamily ? currentUser.family_id : null,
+        is_shared: isFamily,
+        name,
+        zone,
+        quantity: quantity || null,
+        status: 'ok',
+        expires_at: expiresAt || null
+      });
+
+      btn.disabled = false;
+      document.getElementById('pantryForm').reset();
+      document.getElementById('pantryForm').classList.remove('open');
+      loadPantryItems();
+    }
+
+    /* ================= 4. СПИСОК ПОКУПОК ИЗ КАТАЛОГА ЦЕН ================= */
+
+    function renderShoppingShell() {
+      document.getElementById('tabContent').innerHTML = `
+        <div class="shop-summary">
+          <div>
+            <div class="shop-sum-label">Примерная сумма по ценам каталога</div>
+            <div class="shop-sum-val" id="shopEstimatedSum">0 ₽</div>
+          </div>
+          <div style="text-align:right">
+            <div class="shop-sum-label" id="shopCountLabel">0 товаров</div>
+          </div>
+        </div>
+
+        <div class="shop-toolbar">
+          <button type="button" class="primary-btn" id="openCatalogPickBtn">🏷️ Из каталога цен</button>
+          <button type="button" class="secondary-btn" id="toggleManualShopBtn">+ Свой товар</button>
+        </div>
+
+        <div class="catalog-drawer ${catalogPickerOpen ? 'open' : ''}" id="catalogDrawer">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:14px">Выберите из справочника цен:</strong>
+            <button type="button" class="del-btn" id="closeCatalogPickBtn">×</button>
+          </div>
+          <input type="search" id="catalogPickSearch" placeholder="🔍 Поиск товара..." value="${escapeHtml(catalogSearchQuery)}" style="background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:9px; padding:8px 10px; font-size:13px;" />
+          <div class="catalog-pick-list" id="catalogPickList"></div>
+        </div>
+
+        <form class="form-box" id="manualShopForm">
+          <div class="form-grid-2">
+            <input type="text" id="shopManualTitle" placeholder="Название товара" required />
+            <input type="text" id="shopManualQty" placeholder="Кол-во (2 шт, 1 кг)" />
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" id="cancelManualShopBtn">Отмена</button>
+            <button type="submit" class="btn-save" id="saveManualShopBtn">В список</button>
+          </div>
+        </form>
+
+        <div class="item-list" id="shoppingItemsList"></div>
+        <div id="shopBottomActions" style="margin-top:12px"></div>
+      `;
+
+      document.getElementById('openCatalogPickBtn').onclick = () => {
+        catalogPickerOpen = !catalogPickerOpen;
+        document.getElementById('catalogDrawer').classList.toggle('open', catalogPickerOpen);
+        if (catalogPickerOpen) renderCatalogPickerList();
+      };
+      document.getElementById('closeCatalogPickBtn').onclick = () => {
+        catalogPickerOpen = false;
+        document.getElementById('catalogDrawer').classList.remove('open');
+      };
+      document.getElementById('catalogPickSearch').oninput = (e) => {
+        catalogSearchQuery = e.target.value;
+        renderCatalogPickerList();
+      };
+
+      document.getElementById('toggleManualShopBtn').onclick = () => {
+        document.getElementById('manualShopForm').classList.toggle('open');
+        document.getElementById('shopManualTitle').focus();
+      };
+      document.getElementById('cancelManualShopBtn').onclick = () => {
+        document.getElementById('manualShopForm').classList.remove('open');
+      };
+      document.getElementById('manualShopForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('shopManualTitle').value.trim();
+        const qty = document.getElementById('shopManualQty').value.trim();
+        if (!title) return;
+        const btn = document.getElementById('saveManualShopBtn');
+        btn.disabled = true;
+        await addProductToShoppingByName(title, qty);
+        btn.disabled = false;
+        document.getElementById('manualShopForm').reset();
+        document.getElementById('manualShopForm').classList.remove('open');
+      };
+    }
+
+    async function loadShoppingItems() {
+      const isFamily = currentMode === 'family';
+      const activeTab = isFamily ? familyTab : personalTab;
+      if (activeTab !== 'shopping') return;
+
+      let shopQuery = sb.from('shopping_items').select('*').order('is_bought', { ascending: true }).order('id', { ascending: false });
+      let priceQuery = sb.from('price_items').select('*').order('title', { ascending: true });
+
+      if (isFamily) {
+        if (!currentUser.family_id) return;
+        shopQuery = shopQuery.eq('is_shared', true).eq('family_id', currentUser.family_id);
+        priceQuery = priceQuery.eq('is_shared', true).eq('family_id', currentUser.family_id);
+      } else {
+        shopQuery = shopQuery.eq('is_shared', false).eq('author_id', currentUser.telegram_id);
+        priceQuery = priceQuery.eq('is_shared', false).eq('author_id', currentUser.telegram_id);
+      }
+
+      const [sRes, pRes] = await Promise.all([shopQuery, priceQuery]);
+      if (!sRes.error) {
+        shoppingList = sRes.data || [];
+        priceItems = pRes.data || [];
+        renderShoppingList();
+        if (catalogPickerOpen) renderCatalogPickerList();
+      }
+    }
+
+    function renderCatalogPickerList() {
+      const container = document.getElementById('catalogPickList');
+      if (!container) return;
+
+      const q = catalogSearchQuery.trim().toLowerCase();
+      const filtered = q ? priceItems.filter(p => p.title.toLowerCase().includes(q)) : priceItems;
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="meal-empty">В каталоге цен пока нет подходящих товаров</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => {
+        const best = getBestOfferInfo(p);
+        const sub = best.store ? `${escapeHtml(best.store)} • ${formatMoney(best.price)}` : 'Цена не указана';
+        return `
+          <div class="catalog-pick-row">
+            <div style="min-width:0; flex:1">
+              <div style="font-size:13.5px; font-weight:600; word-break:break-word">${escapeHtml(p.title)} ${p.unit ? `<small style="color:var(--hint)">(${escapeHtml(p.unit)})</small>` : ''}</div>
+              <div style="font-size:11.5px; color:var(--green); font-weight:600">${sub}</div>
+            </div>
+            <button type="button" class="tiny-pill accent" data-pick-price-id="${p.id}">+ В список</button>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-pick-price-id]').forEach(btn => {
+        btn.onclick = async () => {
+          const item = priceItems.find(p => Number(p.id) === Number(btn.dataset.pickPriceId));
+          if (!item) return;
+          btn.disabled = true;
+          const best = getBestOfferInfo(item);
+          const isFamily = currentMode === 'family';
+          await sb.from('shopping_items').insert({
+            author_id: currentUser.telegram_id,
+            family_id: isFamily ? currentUser.family_id : null,
+            is_shared: isFamily,
+            price_item_id: item.id,
+            title: item.title,
+            quantity: item.unit || null,
+            best_store: best.store,
+            best_price: best.price
+          });
+          btn.textContent = '✓';
+          await loadShoppingItems();
+        };
+      });
+    }
+
+    async function addProductToShoppingByName(title, quantity) {
+      const isFamily = currentMode === 'family';
+      let catalog = priceItems;
+      if (!catalog.length) {
+        let q = sb.from('price_items').select('*');
+        q = isFamily ? q.eq('is_shared', true).eq('family_id', currentUser.family_id) : q.eq('is_shared', false).eq('author_id', currentUser.telegram_id);
+        const { data } = await q;
+        catalog = data || [];
+      }
+
+      const matched = catalog.find(p => p.title.trim().toLowerCase() === title.trim().toLowerCase());
+      const best = matched ? getBestOfferInfo(matched) : { store: null, price: null };
+
+      await sb.from('shopping_items').insert({
+        author_id: currentUser.telegram_id,
+        family_id: isFamily ? currentUser.family_id : null,
+        is_shared: isFamily,
+        price_item_id: matched ? matched.id : null,
+        title,
+        quantity: quantity || (matched?.unit || null),
+        best_store: best.store,
+        best_price: best.price
+      });
+
+      const activeTab = isFamily ? familyTab : personalTab;
+      if (activeTab === 'shopping') await loadShoppingItems();
+    }
+
+    function renderShoppingList() {
+      const listEl = document.getElementById('shoppingItemsList');
+      const sumEl = document.getElementById('shopEstimatedSum');
+      const countEl = document.getElementById('shopCountLabel');
+      const bottomEl = document.getElementById('shopBottomActions');
+      if (!listEl) return;
+
+      const unbought = shoppingList.filter(i => !i.is_bought);
+      const bought = shoppingList.filter(i => i.is_bought);
+      const totalEstimated = unbought.reduce((acc, i) => acc + (Number(i.best_price) || 0), 0);
+
+      if (sumEl) sumEl.textContent = formatMoney(totalEstimated);
+      if (countEl) countEl.textContent = `Осталось купить: ${unbought.length} из ${shoppingList.length}`;
+
+      if (!shoppingList.length) {
+        listEl.innerHTML = `<div class="empty">Список покупок пуст — выберите товары из каталога цен или добавьте вручную</div>`;
+        if (bottomEl) bottomEl.innerHTML = '';
+        return;
+      }
+
+      listEl.innerHTML = shoppingList.map(item => `
+        <div class="shop-item-card ${item.is_bought ? 'bought' : ''}">
+          <input type="checkbox" class="task-check" data-shop-chk="${item.id}" ${item.is_bought ? 'checked' : ''} style="margin-top:0" />
+          <div class="shop-item-body">
+            <div class="shop-item-title">${escapeHtml(item.title)} ${item.quantity ? `<small style="color:var(--hint); font-weight:500">(${escapeHtml(item.quantity)})</small>` : ''}</div>
+            ${(item.best_store || item.best_price) ? `
+              <div class="shop-item-meta">
+                ${item.best_store ? `<span class="store-tag">📍 ${escapeHtml(item.best_store)}</span>` : ''}
+                ${item.best_price ? `<span>~${formatMoney(item.best_price)}</span>` : ''}
+              </div>
+            ` : ''}
+          </div>
+          <button type="button" class="del-btn" data-del-shop="${item.id}" title="Удалить">×</button>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-shop-chk]').forEach(chk => {
+        chk.onchange = async () => {
+          await sb.from('shopping_items').update({ is_bought: chk.checked }).eq('id', Number(chk.dataset.shopChk));
+          loadShoppingItems();
+        };
+      });
+
+      listEl.querySelectorAll('[data-del-shop]').forEach(btn => {
+        btn.onclick = async () => {
+          await sb.from('shopping_items').delete().eq('id', Number(btn.dataset.delShop));
+          loadShoppingItems();
+        };
+      });
+
+      if (bottomEl) {
+        bottomEl.innerHTML = bought.length ? `
+          <button type="button" class="secondary-btn" id="moveBoughtToPantryBtn">
+            🥫 Перенести купленное (${bought.length}) в «Продукты дома»
+          </button>
+        ` : '';
+
+        const moveBtn = document.getElementById('moveBoughtToPantryBtn');
+        if (moveBtn) {
+          moveBtn.onclick = async () => {
+            moveBtn.disabled = true;
+            const isFamily = currentMode === 'family';
+            const rows = bought.map(b => ({
+              author_id: currentUser.telegram_id,
+              family_id: isFamily ? currentUser.family_id : null,
+              is_shared: isFamily,
+              name: b.title,
+              quantity: b.quantity || null,
+              zone: '❄️ Холодильник',
+              status: 'ok'
+            }));
+            await sb.from('pantry_items').insert(rows);
+            const ids = bought.map(b => b.id);
+            await sb.from('shopping_items').delete().in('id', ids);
+            showToast(`✓ Перенесено в «Продукты дома»: ${bought.length}`);
+            await loadShoppingItems();
+          };
+        }
+      }
+    }
+
+    /* ================= 5. РАЦИОН НА НЕДЕЛЮ ================= */
 
     function renderMealsShell() {
       const dayOptions = WEEKDAYS_FULL.map((name, idx) => `<option value="${idx + 1}">${name}</option>`).join('');
@@ -1419,20 +2579,16 @@
     function renderMeals() {
       const daysContainer = document.getElementById('weekDaysList');
       const shoppingTitle = document.getElementById('shoppingTitle');
-      const shoppingList = document.getElementById('shoppingList');
-      if (!daysContainer || !shoppingList) return;
+      const shoppingListEl = document.getElementById('shoppingList');
+      if (!daysContainer || !shoppingListEl) return;
 
       const allIngs = [];
       weekMeals.forEach(meal => {
         const ings = Array.isArray(meal.ingredients) ? meal.ingredients : [];
         ings.forEach((ing, idx) => {
           allIngs.push({
-            mealId: meal.id,
-            ingIdx: idx,
-            dishName: meal.dish_name,
-            name: ing.name,
-            amount: ing.amount,
-            bought: Boolean(ing.bought)
+            mealId: meal.id, ingIdx: idx, dishName: meal.dish_name,
+            name: ing.name, amount: ing.amount, bought: Boolean(ing.bought)
           });
         });
       });
@@ -1443,9 +2599,9 @@
         : `🛒 Все ингредиенты недели (0)`;
 
       if (!allIngs.length) {
-        shoppingList.innerHTML = `<div class="meal-empty">Добавьте блюда с ингредиентами, чтобы здесь собрался общий список продуктов</div>`;
+        shoppingListEl.innerHTML = `<div class="meal-empty">Добавьте блюда с ингредиентами, чтобы здесь собрался общий список продуктов</div>`;
       } else {
-        shoppingList.innerHTML = allIngs.map(item => `
+        shoppingListEl.innerHTML = allIngs.map(item => `
           <label class="ing-item ${item.bought ? 'bought' : ''}">
             <input type="checkbox" class="shop-ing-check" data-meal-id="${item.mealId}" data-ing-idx="${item.ingIdx}" ${item.bought ? 'checked' : ''} />
             <span>${escapeHtml(item.name)} <small style="color:var(--hint)">(${escapeHtml(item.dishName)})</small></span>
@@ -1459,8 +2615,7 @@
         const dayNum = idx + 1;
         const dObj = new Date(viewWeekStart);
         dObj.setDate(viewWeekStart.getDate() + idx);
-        const dStr = dateObjToStr(dObj);
-        const isToday = dStr === todayStr;
+        const isToday = dateObjToStr(dObj) === todayStr;
 
         const dayMeals = weekMeals
           .filter(m => Number(m.day_of_week) === dayNum)
@@ -1527,9 +2682,7 @@
 
       document.querySelectorAll('.dish-ing-check, .shop-ing-check').forEach(chk => {
         chk.onchange = async () => {
-          const mealId = Number(chk.dataset.mealId);
-          const ingIdx = Number(chk.dataset.ingIdx);
-          await toggleMealIngredient(mealId, ingIdx, chk.checked);
+          await toggleMealIngredient(Number(chk.dataset.mealId), Number(chk.dataset.ingIdx), chk.checked);
         };
       });
 
@@ -1538,21 +2691,16 @@
           const id = btn.dataset.openQuick;
           const qForm = document.getElementById(`quickForm-${id}`);
           qForm.classList.toggle('open');
-          if (qForm.classList.contains('open')) {
-            document.getElementById(`qName-${id}`).focus();
-          }
+          if (qForm.classList.contains('open')) document.getElementById(`qName-${id}`).focus();
         };
       });
 
       daysContainer.querySelectorAll('[data-save-quick]').forEach(btn => {
         btn.onclick = async () => {
           const mealId = Number(btn.dataset.saveQuick);
-          const nameInput = document.getElementById(`qName-${mealId}`);
-          const amtInput = document.getElementById(`qAmt-${mealId}`);
-          const name = nameInput.value.trim();
-          const amount = amtInput.value.trim();
+          const name = document.getElementById(`qName-${mealId}`).value.trim();
+          const amount = document.getElementById(`qAmt-${mealId}`).value.trim();
           if (!name) return;
-
           btn.disabled = true;
           await appendMealIngredient(mealId, name, amount);
         };
@@ -1585,9 +2733,7 @@
       document.querySelectorAll('#ingRowsContainer .ing-input-row').forEach(row => {
         const name = row.querySelector('.ing-name-input').value.trim();
         const amount = row.querySelector('.ing-amt-input').value.trim();
-        if (name) {
-          ingredients.push({ name, amount, bought: false });
-        }
+        if (name) ingredients.push({ name, amount, bought: false });
       });
 
       const saveBtn = document.getElementById('saveMealBtn');
@@ -1615,29 +2761,21 @@
     async function toggleMealIngredient(mealId, ingIdx, isBought) {
       const meal = weekMeals.find(m => Number(m.id) === mealId);
       if (!meal || !Array.isArray(meal.ingredients) || !meal.ingredients[ingIdx]) return;
-
-      const updated = meal.ingredients.map((item, idx) =>
-        idx === ingIdx ? { ...item, bought: isBought } : item
-      );
-
+      const updated = meal.ingredients.map((item, idx) => idx === ingIdx ? { ...item, bought: isBought } : item);
       meal.ingredients = updated;
       renderMeals();
-
       await sb.from('meals').update({ ingredients: updated }).eq('id', mealId);
     }
 
     async function appendMealIngredient(mealId, name, amount) {
       const meal = weekMeals.find(m => Number(m.id) === mealId);
       if (!meal) return;
-
-      const currentIngs = Array.isArray(meal.ingredients) ? meal.ingredients : [];
-      const updated = [...currentIngs, { name, amount, bought: false }];
-
+      const updated = [...(Array.isArray(meal.ingredients) ? meal.ingredients : []), { name, amount, bought: false }];
       await sb.from('meals').update({ ingredients: updated }).eq('id', mealId);
       await loadWeekMeals();
     }
 
-    /* ================= ФИНАНСЫ ================= */
+    /* ================= 6. ФИНАНСЫ ================= */
 
     function renderFinanceShell() {
       const optionsHtml = EXPENSE_GROUPS.map(group => `
@@ -1688,7 +2826,6 @@
 
     async function loadMonthExpenses() {
       if (currentMode !== 'personal' || personalTab !== 'finance') return;
-
       const start = toDateStr(viewYear, viewMonth, 1);
       const lastDay = new Date(viewYear, viewMonth + 1, 0).getDate();
       const end = toDateStr(viewYear, viewMonth, lastDay);
@@ -1717,15 +2854,11 @@
 
       const totalSum = monthExpenses.reduce((acc, item) => acc + Number(item.amount || 0), 0);
       totalEl.textContent = formatMoney(totalSum);
-      countEl.textContent = monthExpenses.length
-        ? `Всего записей: ${monthExpenses.length}`
-        : 'В этом месяце трат пока не записано';
+      countEl.textContent = monthExpenses.length ? `Всего записей: ${monthExpenses.length}` : 'В этом месяце трат пока не записано';
 
       if (monthExpenses.length > 0 && totalSum > 0) {
         const byCat = {};
-        monthExpenses.forEach(e => {
-          byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount || 0);
-        });
+        monthExpenses.forEach(e => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount || 0); });
         const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
 
         breakdownEl.style.display = 'flex';
@@ -1752,13 +2885,12 @@
 
       listEl.innerHTML = monthExpenses.map(e => {
         const [y, m, d] = e.expense_date.split('-').map(Number);
-        const dateLabel = `${d} ${MONTHS_GEN[m - 1]}`;
         return `
           <div class="expense-card">
             <div class="expense-body">
               <div class="expense-cat">${escapeHtml(e.category)}</div>
               ${e.note ? `<div class="expense-note">${escapeHtml(e.note)}</div>` : ''}
-              <div class="expense-date">${dateLabel}</div>
+              <div class="expense-date">${d} ${MONTHS_GEN[m - 1]}</div>
             </div>
             <div class="expense-amount">${formatMoney(e.amount)}</div>
             <button class="del-btn" data-del-exp="${e.id}" title="Удалить">×</button>
@@ -1824,7 +2956,7 @@
       }
     }
 
-    /* ================= ЦЕНЫ В МАГАЗИНАХ ================= */
+    /* ================= 7. ЦЕНЫ В МАГАЗИНАХ ================= */
 
     function renderPricesShell() {
       document.getElementById('tabContent').innerHTML = `
@@ -1956,11 +3088,9 @@
 
               let diffHtml = '';
               if (prevNum && prevNum !== priceNum) {
-                if (priceNum < prevNum) {
-                  diffHtml = `<span class="price-diff down">↓ было ${formatMoney(prevNum)}</span>`;
-                } else {
-                  diffHtml = `<span class="price-diff up">↑ было ${formatMoney(prevNum)}</span>`;
-                }
+                diffHtml = priceNum < prevNum
+                  ? `<span class="price-diff down">↓ было ${formatMoney(prevNum)}</span>`
+                  : `<span class="price-diff up">↑ было ${formatMoney(prevNum)}</span>`;
               }
 
               const safeUrl = normalizeUrl(o.url);
@@ -2004,7 +3134,10 @@
                 <span class="price-card-title">${escapeHtml(item.title)}</span>
                 ${item.unit ? `<span class="price-unit-badge">${escapeHtml(item.unit)}</span>` : ''}
               </div>
-              <button type="button" class="del-btn" data-del-price="${item.id}" title="Удалить товар">×</button>
+              <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+                <button type="button" class="tiny-pill accent" data-price-to-shop="${item.id}">🛒 В список</button>
+                <button type="button" class="del-btn" data-del-price="${item.id}" title="Удалить товар">×</button>
+              </div>
             </div>
 
             ${offersHtml}
@@ -2023,6 +3156,27 @@
           </div>
         `;
       }).join('');
+
+      listEl.querySelectorAll('[data-price-to-shop]').forEach(btn => {
+        btn.onclick = async () => {
+          const item = priceItems.find(p => Number(p.id) === Number(btn.dataset.priceToShop));
+          if (!item) return;
+          btn.disabled = true;
+          const best = getBestOfferInfo(item);
+          const isFamily = currentMode === 'family';
+          await sb.from('shopping_items').insert({
+            author_id: currentUser.telegram_id,
+            family_id: isFamily ? currentUser.family_id : null,
+            is_shared: isFamily,
+            price_item_id: item.id,
+            title: item.title,
+            quantity: item.unit || null,
+            best_store: best.store,
+            best_price: best.price
+          });
+          btn.textContent = '✓ Добавлено';
+        };
+      });
 
       listEl.querySelectorAll('[data-ext-url]').forEach(link => {
         link.onclick = (e) => {
@@ -2080,9 +3234,7 @@
           const id = btn.dataset.openStore;
           const form = document.getElementById(`storeForm-${id}`);
           form.classList.toggle('open');
-          if (form.classList.contains('open')) {
-            document.getElementById(`qsName-${id}`).focus();
-          }
+          if (form.classList.contains('open')) document.getElementById(`qsName-${id}`).focus();
         };
       });
 
@@ -2092,19 +3244,12 @@
           const store = document.getElementById(`qsName-${itemId}`).value.trim();
           const price = parsePrice(document.getElementById(`qsPrice-${itemId}`).value);
           const url = normalizeUrl(document.getElementById(`qsUrl-${itemId}`).value);
-
           if (!store || !price) {
             alert('Укажите название магазина и цену');
             return;
           }
           btn.disabled = true;
-          await appendOfferToItem(itemId, {
-            store,
-            price,
-            prev_price: null,
-            updated_at: dateObjToStr(new Date()),
-            url
-          });
+          await appendOfferToItem(itemId, { store, price, prev_price: null, updated_at: dateObjToStr(new Date()), url });
         };
       });
 
@@ -2138,13 +3283,7 @@
         const price = parsePrice(block.querySelector('.ob-price').value);
         const url = normalizeUrl(block.querySelector('.ob-url').value);
         if (store && price) {
-          offers.push({
-            store,
-            price,
-            prev_price: null,
-            updated_at: todayStr,
-            url
-          });
+          offers.push({ store, price, prev_price: null, updated_at: todayStr, url });
         }
       });
 
@@ -2173,19 +3312,13 @@
     async function updateOfferPrice(itemId, idx, newPrice) {
       const item = priceItems.find(p => Number(p.id) === itemId);
       if (!item || !Array.isArray(item.offers) || !item.offers[idx]) return;
-
-      const oldOffer = item.offers[idx];
-      const oldPrice = Number(oldOffer.price);
-      const updatedOffers = item.offers.map((o, i) => {
-        if (i !== idx) return o;
-        return {
-          ...o,
-          price: newPrice,
-          prev_price: oldPrice !== newPrice ? oldPrice : o.prev_price,
-          updated_at: dateObjToStr(new Date())
-        };
+      const oldPrice = Number(item.offers[idx].price);
+      const updatedOffers = item.offers.map((o, i) => i !== idx ? o : {
+        ...o,
+        price: newPrice,
+        prev_price: oldPrice !== newPrice ? oldPrice : o.prev_price,
+        updated_at: dateObjToStr(new Date())
       });
-
       await sb.from('price_items').update({ offers: updatedOffers }).eq('id', itemId);
       await loadPriceItems();
     }
@@ -2193,10 +3326,7 @@
     async function appendOfferToItem(itemId, newOffer) {
       const item = priceItems.find(p => Number(p.id) === itemId);
       if (!item) return;
-
-      const currentOffers = Array.isArray(item.offers) ? item.offers : [];
-      const updatedOffers = [...currentOffers, newOffer];
-
+      const updatedOffers = [...(Array.isArray(item.offers) ? item.offers : []), newOffer];
       await sb.from('price_items').update({ offers: updatedOffers }).eq('id', itemId);
       await loadPriceItems();
     }
@@ -2204,7 +3334,6 @@
     async function deleteOfferFromItem(itemId, idx) {
       const item = priceItems.find(p => Number(p.id) === itemId);
       if (!item || !Array.isArray(item.offers)) return;
-
       const updatedOffers = item.offers.filter((_, i) => i !== idx);
       await sb.from('price_items').update({ offers: updatedOffers }).eq('id', itemId);
       await loadPriceItems();
