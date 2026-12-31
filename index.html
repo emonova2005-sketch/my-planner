@@ -327,7 +327,19 @@
     }
     .tiny-pill.accent { background: var(--btn); color: var(--btn-text); border-color: var(--btn); }
 
-    /* Список покупок */
+    /* Список покупок и быстрый чек в финансы */
+    .receipt-card {
+      background: var(--green-bg); border: 1.5px solid var(--green); border-radius: 15px;
+      padding: 13px; margin-bottom: 13px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .receipt-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .receipt-title { font-size: 15px; font-weight: 700; color: var(--text); }
+    .receipt-sub { font-size: 12.5px; color: var(--hint); margin-top: 2px; }
+    .receipt-card input, .receipt-card select {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 9px 10px; font-size: 13.5px;
+    }
+
     .shop-summary {
       background: var(--sec-bg); border-radius: 14px; padding: 13px 15px; margin-bottom: 12px;
       border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -396,9 +408,9 @@
       border-radius: 9px; padding: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
 
-    /* Рацион на неделю */
+    /* Рацион на неделю и шаблоны рецептов */
     .shopping-box {
-      background: var(--sec-bg); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;
+      background: var(--sec-bg); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
       border: 1px solid var(--border);
     }
     .shopping-header {
@@ -410,6 +422,40 @@
       display: none; flex-direction: column; gap: 7px;
     }
     .shopping-list.open { display: flex; }
+
+    .smart-basket-btn {
+      width: 100%; background: var(--accent-soft); color: var(--btn);
+      border: 1.5px solid var(--btn); border-radius: 12px; padding: 10px 12px;
+      font-size: 13.5px; font-weight: 700; cursor: pointer; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .smart-basket-btn:disabled { opacity: 0.6; }
+
+    .basket-report {
+      background: var(--sec-bg); border: 1px solid var(--btn); border-radius: 13px;
+      padding: 12px; margin-bottom: 12px; font-size: 13px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .basket-report-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .basket-report-line { color: var(--text); line-height: 1.35; }
+    .basket-report-line small { color: var(--hint); }
+
+    .recipes-drawer {
+      background: var(--sec-bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin-bottom: 14px; display: none; flex-direction: column; gap: 9px;
+    }
+    .recipes-drawer.open { display: flex; }
+    .recipes-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .recipes-top select {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 6px 9px; font-size: 13px; font-weight: 600;
+    }
+    .recipe-card {
+      background: var(--bg); border-radius: 11px; padding: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .recipe-info { flex: 1; min-width: 0; }
+    .recipe-name { font-size: 14px; font-weight: 700; word-break: break-word; }
+    .recipe-ings { font-size: 12px; color: var(--hint); margin-top: 2px; line-height: 1.3; }
 
     .week-days { display: flex; flex-direction: column; gap: 10px; }
     .meal-day-card {
@@ -441,8 +487,9 @@
     .ing-item.bought span { text-decoration: line-through; opacity: 0.55; }
     .ing-qty { color: var(--hint); font-size: 12px; margin-left: auto; white-space: nowrap; }
 
+    .dish-footer-actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
     .quick-ing-btn {
-      margin-top: 8px; background: none; border: none; color: var(--btn);
+      background: none; border: none; color: var(--btn);
       font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 0;
     }
     .quick-ing-form { margin-top: 7px; display: none; grid-template-columns: 1fr 82px auto; gap: 5px; }
@@ -613,6 +660,7 @@
     let historyTasks = [];
     let monthExpenses = [];
     let weekMeals = [];
+    let mealTemplates = [];
     let priceItems = [];
     let notesList = [];
     let pantryList = [];
@@ -624,10 +672,12 @@
     let editingNoteId = null;
     let pantryZoneFilter = 'Все';
     let shoppingListOpen = false;
+    let recipesDrawerOpen = false;
+    let basketReport = null; // { added: [], inPantry: [], inShop: [] }
+    let pendingReceipt = null; // { amount, count, note }
     let groupDrawerOpen = false;
     let catalogPickerOpen = false;
     let catalogSearchQuery = '';
-    let toastMessage = '';
     let notifiedTaskIds = new Set();
 
     function applyAppearance(themeKey = 'telegram', modeKey = 'auto') {
@@ -657,14 +707,12 @@
       }
     }
 
-    // Применяем сохранённую тему мгновенно до ответа сети
     try {
       const cached = JSON.parse(localStorage.getItem('planner_appearance') || '{}');
       if (cached.theme || cached.color_mode) applyAppearance(cached.theme, cached.color_mode);
     } catch {}
 
     function showToast(msg) {
-      toastMessage = msg;
       const existing = document.getElementById('toastBanner');
       if (existing) {
         existing.querySelector('span').textContent = msg;
@@ -674,10 +722,7 @@
       banner.className = 'toast-banner';
       banner.id = 'toastBanner';
       banner.innerHTML = `<span>${escapeHtml(msg)}</span><button type="button">×</button>`;
-      banner.querySelector('button').onclick = () => {
-        toastMessage = '';
-        banner.remove();
-      };
+      banner.querySelector('button').onclick = () => banner.remove();
       app.prepend(banner);
     }
 
@@ -723,6 +768,20 @@
       return null;
     }
 
+    function normProductText(s) {
+      return String(s ?? '').toLowerCase().replace(/ё/g, 'е').trim();
+    }
+
+    function isSameProduct(a, b) {
+      const na = normProductText(a);
+      const nb = normProductText(b);
+      if (!na || !nb) return false;
+      if (na === nb) return true;
+      if (na.length >= 4 && nb.includes(na)) return true;
+      if (nb.length >= 4 && na.includes(nb)) return true;
+      return false;
+    }
+
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -756,6 +815,14 @@
       if (!offers.length) return { store: null, price: null };
       const sorted = [...offers].sort((a, b) => Number(a.price) - Number(b.price));
       return { store: sorted[0].store || null, price: Number(sorted[0].price) || null };
+    }
+
+    function buildExpenseOptionsHtml(selectedVal = '🛒 Продукты и супермаркеты') {
+      return EXPENSE_GROUPS.map(group => `
+        <optgroup label="${escapeHtml(group.label)}">
+          ${group.items.map(item => `<option value="${escapeHtml(item)}" ${item === selectedVal ? 'selected' : ''}>${escapeHtml(item)}</option>`).join('')}
+        </optgroup>
+      `).join('');
     }
 
     async function init() {
@@ -830,6 +897,9 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'meals' }, () => {
           if (currentMode === 'family' && familyTab === 'meals') loadWeekMeals();
         })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'meal_templates' }, () => {
+          if (currentMode === 'family' && familyTab === 'meals') loadWeekMeals();
+        })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'price_items' }, () => {
           const active = currentMode === 'family' ? familyTab : personalTab;
           if (active === 'prices') loadPriceItems();
@@ -855,7 +925,6 @@
         })
         .subscribe();
 
-      // Проверка ближайших напоминаний пока приложение открыто
       checkInAppReminders();
       setInterval(checkInAppReminders, 30000);
 
@@ -926,6 +995,8 @@
     function showMenu() {
       currentMode = null;
       groupDrawerOpen = false;
+      pendingReceipt = null;
+      basketReport = null;
       if (tg?.BackButton) tg.BackButton.hide();
 
       const famDesc = currentFamily
@@ -1222,6 +1293,9 @@
       editingNoteId = null;
       pantryZoneFilter = 'Все';
       catalogPickerOpen = false;
+      recipesDrawerOpen = false;
+      basketReport = null;
+      pendingReceipt = null;
       viewYear = today.getFullYear();
       viewMonth = today.getMonth();
       selectedDate = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
@@ -1378,6 +1452,9 @@
           }
           editingNoteId = null;
           catalogPickerOpen = false;
+          recipesDrawerOpen = false;
+          basketReport = null;
+          pendingReceipt = null;
           await renderPlannerScreen();
         };
       });
@@ -1493,6 +1570,7 @@
 
       if (currentMode === 'family' && familyTab === 'meals') {
         viewWeekStart.setDate(viewWeekStart.getDate() + delta * 7);
+        basketReport = null;
         if (periodEl) periodEl.textContent = formatWeekRange(viewWeekStart);
         await loadWeekMeals();
         return;
@@ -1587,7 +1665,6 @@
       const lastDay = new Date(viewYear, viewMonth + 1, 0).getDate();
       const end = toDateStr(viewYear, viewMonth, lastDay);
 
-      // Загружаем задачи за последние 120 дней для умных подсказок по дням недели
       const histStartObj = new Date(today);
       histStartObj.setDate(today.getDate() - 120);
       const histStart = dateObjToStr(histStartObj);
@@ -2206,10 +2283,12 @@
       loadPantryItems();
     }
 
-    /* ================= 4. СПИСОК ПОКУПОК ИЗ КАТАЛОГА ЦЕН ================= */
+    /* ================= 4. СПИСОК ПОКУПОК + БЫСТРЫЙ ЧЕК В ФИНАНСЫ ================= */
 
     function renderShoppingShell() {
       document.getElementById('tabContent').innerHTML = `
+        <div id="receiptPromptContainer"></div>
+
         <div class="shop-summary">
           <div>
             <div class="shop-sum-label">Примерная сумма по ценам каталога</div>
@@ -2369,7 +2448,7 @@
         catalog = data || [];
       }
 
-      const matched = catalog.find(p => p.title.trim().toLowerCase() === title.trim().toLowerCase());
+      const matched = catalog.find(p => isSameProduct(p.title, title));
       const best = matched ? getBestOfferInfo(matched) : { store: null, price: null };
 
       await sb.from('shopping_items').insert({
@@ -2387,7 +2466,76 @@
       if (activeTab === 'shopping') await loadShoppingItems();
     }
 
+    function renderReceiptPrompt() {
+      const container = document.getElementById('receiptPromptContainer');
+      if (!container) return;
+
+      if (!pendingReceipt) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = `
+        <form class="receipt-card" id="receiptFinanceForm">
+          <div class="receipt-head">
+            <div>
+              <div class="receipt-title">💰 Записать этот чек в ваши «Финансы»?</div>
+              <div class="receipt-sub">Товары (${pendingReceipt.count} шт.) уже перенесены в «Продукты дома».</div>
+            </div>
+            <button type="button" class="del-btn" id="dismissReceiptBtn" title="Закрыть">×</button>
+          </div>
+          <input type="text" inputmode="decimal" id="recAmount" placeholder="Сумма чека в рублях (например, 1450)" value="${pendingReceipt.amount}" required />
+          <select id="recCategory">${buildExpenseOptionsHtml('🛒 Продукты и супермаркеты')}</select>
+          <input type="text" id="recNote" placeholder="Комментарий (магазин, покупки)" value="${escapeHtml(pendingReceipt.note)}" />
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" id="skipReceiptBtn">Не сейчас</button>
+            <button type="submit" class="btn-save" id="saveReceiptBtn">Сохранить в финансы</button>
+          </div>
+        </form>
+      `;
+
+      const closePrompt = () => {
+        pendingReceipt = null;
+        renderReceiptPrompt();
+      };
+
+      document.getElementById('dismissReceiptBtn').onclick = closePrompt;
+      document.getElementById('skipReceiptBtn').onclick = closePrompt;
+
+      document.getElementById('receiptFinanceForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const amount = parsePrice(document.getElementById('recAmount').value);
+        const category = document.getElementById('recCategory').value;
+        const note = document.getElementById('recNote').value.trim();
+
+        if (!amount) {
+          alert('Введите сумму покупки больше нуля');
+          return;
+        }
+
+        const btn = document.getElementById('saveReceiptBtn');
+        btn.disabled = true;
+
+        const { error } = await sb.from('expenses').insert({
+          user_id: currentUser.telegram_id,
+          amount,
+          category,
+          expense_date: dateObjToStr(new Date()),
+          note: note || null
+        });
+
+        btn.disabled = false;
+        if (!error) {
+          pendingReceipt = null;
+          renderReceiptPrompt();
+          showToast(`✓ Чек на ${formatMoney(amount)} записан в ваши «Финансы»`);
+        }
+      };
+    }
+
     function renderShoppingList() {
+      renderReceiptPrompt();
+
       const listEl = document.getElementById('shoppingItemsList');
       const sumEl = document.getElementById('shopEstimatedSum');
       const countEl = document.getElementById('shopCountLabel');
@@ -2449,6 +2597,13 @@
           moveBtn.onclick = async () => {
             moveBtn.disabled = true;
             const isFamily = currentMode === 'family';
+
+            const estSum = bought.reduce((acc, b) => acc + (Number(b.best_price) || 0), 0);
+            const stores = [...new Set(bought.map(b => b.best_store).filter(Boolean))];
+            const noteLabel = stores.length === 1
+              ? `${stores[0]} (${bought.length} поз.)`
+              : `Покупки (${bought.length} поз.)`;
+
             const rows = bought.map(b => ({
               author_id: currentUser.telegram_id,
               family_id: isFamily ? currentUser.family_id : null,
@@ -2458,34 +2613,59 @@
               zone: '❄️ Холодильник',
               status: 'ok'
             }));
+
             await sb.from('pantry_items').insert(rows);
             const ids = bought.map(b => b.id);
             await sb.from('shopping_items').delete().in('id', ids);
-            showToast(`✓ Перенесено в «Продукты дома»: ${bought.length}`);
+
+            pendingReceipt = {
+              amount: estSum > 0 ? Math.round(estSum * 100) / 100 : '',
+              count: bought.length,
+              note: noteLabel
+            };
+
             await loadShoppingItems();
           };
         }
       }
     }
 
-    /* ================= 5. РАЦИОН НА НЕДЕЛЮ ================= */
+    /* ================= 5. РАЦИОН НА НЕДЕЛЮ + КОРЗИНА + ШАБЛОНЫ ================= */
 
     function renderMealsShell() {
       const dayOptions = WEEKDAYS_FULL.map((name, idx) => `<option value="${idx + 1}">${name}</option>`).join('');
       const typeOptions = MEAL_TYPES.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      const todayIdx = today.getDay() === 0 ? 7 : today.getDay();
+      const targetDayOptions = WEEKDAYS_FULL.map((name, idx) => `<option value="${idx + 1}" ${idx + 1 === todayIdx ? 'selected' : ''}>${name}</option>`).join('');
 
       document.getElementById('tabContent').innerHTML = `
         <div class="shopping-box">
           <div class="shopping-header" id="toggleShoppingBtn">
-            <span id="shoppingTitle">🛒 Все ингредиенты недели (0)</span>
+            <span id="shoppingTitle">🥗 Все ингредиенты недели (0)</span>
             <span id="shoppingArrow">▾</span>
           </div>
           <div class="shopping-list ${shoppingListOpen ? 'open' : ''}" id="shoppingList"></div>
         </div>
 
+        <button type="button" class="smart-basket-btn" id="buildWeeklyBasketBtn">
+          🛒 Собрать корзину на неделю
+        </button>
+        <div id="basketReportContainer"></div>
+
         <div class="section-header">
           <h2>Меню по дням</h2>
-          <button class="add-btn" id="toggleMealFormBtn">+ Добавить блюдо</button>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="secondary-btn" style="padding:8px 11px; width:auto;" id="toggleRecipesBtn">📖 Рецепты</button>
+            <button type="button" class="add-btn" id="toggleMealFormBtn">+ Блюдо</button>
+          </div>
+        </div>
+
+        <div class="recipes-drawer ${recipesDrawerOpen ? 'open' : ''}" id="recipesDrawer">
+          <div class="recipes-top">
+            <strong style="font-size:13.5px">Добавить на день:</strong>
+            <select id="recipeTargetDay">${targetDayOptions}</select>
+          </div>
+          <div class="item-list" id="recipesList"></div>
         </div>
 
         <form class="form-box" id="mealForm">
@@ -2500,6 +2680,11 @@
             <div id="ingRowsContainer"></div>
             <button type="button" class="add-ing-row-btn" id="addIngRowBtn">+ Ещё ингредиент</button>
           </div>
+
+          <label class="form-row" style="justify-content:flex-start; cursor:pointer;">
+            <input type="checkbox" id="saveMealTemplateChk" />
+            <span>⭐ Сохранить блюдо в шаблоны рецептов</span>
+          </label>
 
           <div class="form-actions">
             <button type="button" class="btn-cancel" id="cancelMealFormBtn">Отмена</button>
@@ -2516,12 +2701,19 @@
         document.getElementById('shoppingArrow').textContent = shoppingListOpen ? '▴' : '▾';
       };
 
+      document.getElementById('buildWeeklyBasketBtn').onclick = buildWeeklyShoppingBasket;
+
+      document.getElementById('toggleRecipesBtn').onclick = () => {
+        recipesDrawerOpen = !recipesDrawerOpen;
+        document.getElementById('recipesDrawer').classList.toggle('open', recipesDrawerOpen);
+      };
+
       document.getElementById('toggleMealFormBtn').onclick = () => {
         const form = document.getElementById('mealForm');
         const willOpen = !form.classList.contains('open');
         if (willOpen) {
-          const todayIdx = today.getDay() === 0 ? 7 : today.getDay();
           document.getElementById('mealDay').value = String(todayIdx);
+          document.getElementById('saveMealTemplateChk').checked = false;
           resetIngredientRows();
         }
         form.classList.toggle('open', willOpen);
@@ -2562,21 +2754,235 @@
       if (currentMode !== 'family' || familyTab !== 'meals' || !currentUser.family_id) return;
       const weekStr = dateObjToStr(viewWeekStart);
 
-      const { data, error } = await sb
-        .from('meals')
-        .select('*')
-        .eq('family_id', currentUser.family_id)
-        .eq('week_start', weekStr)
-        .order('day_of_week', { ascending: true })
-        .order('id', { ascending: true });
+      const [mRes, tRes] = await Promise.all([
+        sb.from('meals')
+          .select('*')
+          .eq('family_id', currentUser.family_id)
+          .eq('week_start', weekStr)
+          .order('day_of_week', { ascending: true })
+          .order('id', { ascending: true }),
+        sb.from('meal_templates')
+          .select('*')
+          .eq('family_id', currentUser.family_id)
+          .order('dish_name', { ascending: true })
+      ]);
 
-      if (!error) {
-        weekMeals = data || [];
+      if (!mRes.error) {
+        weekMeals = mRes.data || [];
+        mealTemplates = tRes.data || [];
         renderMeals();
       }
     }
 
+    async function buildWeeklyShoppingBasket() {
+      const btn = document.getElementById('buildWeeklyBasketBtn');
+      if (!btn || !currentUser.family_id) return;
+
+      // Собираем все некупленные ингредиенты недели с объединением одинаковых позиций
+      const grouped = {};
+      weekMeals.forEach(meal => {
+        const ings = Array.isArray(meal.ingredients) ? meal.ingredients : [];
+        ings.forEach(ing => {
+          if (ing.bought || !ing.name?.trim()) return;
+          const key = normProductText(ing.name);
+          if (!grouped[key]) {
+            grouped[key] = { name: ing.name.trim(), amounts: [] };
+          }
+          if (ing.amount?.trim() && !grouped[key].amounts.includes(ing.amount.trim())) {
+            grouped[key].amounts.push(ing.amount.trim());
+          }
+        });
+      });
+
+      const itemsToProcess = Object.values(grouped);
+      if (!itemsToProcess.length) {
+        showToast('В меню на эту неделю пока нет некупленных ингредиентов');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Сверяем с запасами дома и ценами...';
+
+      const [pantryRes, shopRes, priceRes] = await Promise.all([
+        sb.from('pantry_items').select('*').eq('is_shared', true).eq('family_id', currentUser.family_id),
+        sb.from('shopping_items').select('*').eq('is_shared', true).eq('family_id', currentUser.family_id).eq('is_bought', false),
+        sb.from('price_items').select('*').eq('is_shared', true).eq('family_id', currentUser.family_id)
+      ]);
+
+      const pantry = pantryRes.data || [];
+      const existingShop = shopRes.data || [];
+      const catalog = priceRes.data || [];
+
+      const added = [];
+      const inPantry = [];
+      const inShop = [];
+      const rowsToInsert = [];
+
+      itemsToProcess.forEach(item => {
+        const qtyStr = item.amounts.join(' + ') || null;
+
+        // Проверяем наличие дома (пропускаем, только если статус 'ok' — в достатке)
+        const pantryMatch = pantry.find(p => isSameProduct(p.name, item.name) && p.status === 'ok');
+        if (pantryMatch) {
+          inPantry.push(item.name);
+          return;
+        }
+
+        // Проверяем, нет ли уже такого товара в списке покупок
+        const shopMatch = existingShop.find(s => isSameProduct(s.title, item.name));
+        if (shopMatch) {
+          inShop.push(item.name);
+          return;
+        }
+
+        // Ищем лучшую цену в каталоге
+        const priceMatch = catalog.find(c => isSameProduct(c.title, item.name));
+        const best = priceMatch ? getBestOfferInfo(priceMatch) : { store: null, price: null };
+
+        added.push(item.name);
+        rowsToInsert.push({
+          author_id: currentUser.telegram_id,
+          family_id: currentUser.family_id,
+          is_shared: true,
+          price_item_id: priceMatch ? priceMatch.id : null,
+          title: item.name,
+          quantity: qtyStr || (priceMatch?.unit || null),
+          best_store: best.store,
+          best_price: best.price
+        });
+      });
+
+      if (rowsToInsert.length) {
+        await sb.from('shopping_items').insert(rowsToInsert);
+      }
+
+      btn.disabled = false;
+      btn.textContent = '🛒 Собрать корзину на неделю';
+
+      basketReport = { added, inPantry, inShop };
+      renderBasketReport();
+    }
+
+    function renderBasketReport() {
+      const container = document.getElementById('basketReportContainer');
+      if (!container) return;
+
+      if (!basketReport) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const { added, inPantry, inShop } = basketReport;
+      container.innerHTML = `
+        <div class="basket-report">
+          <div class="basket-report-head">
+            <span>Сверка завершена</span>
+            <button type="button" class="del-btn" id="closeBasketReportBtn" style="padding:0 4px;">×</button>
+          </div>
+          <div class="basket-report-line">
+            🛒 <b>Добавлено в «Покупки»: ${added.length}</b>
+            ${added.length ? `<br><small>${escapeHtml(added.join(', '))}</small>` : ''}
+          </div>
+          ${inPantry.length ? `
+            <div class="basket-report-line">
+              🥫 <b>Уже есть дома (не добавляли): ${inPantry.length}</b>
+              <br><small>${escapeHtml(inPantry.join(', '))}</small>
+            </div>
+          ` : ''}
+          ${inShop.length ? `
+            <div class="basket-report-line">
+              📋 <b>Уже было в списке покупок: ${inShop.length}</b>
+              <br><small>${escapeHtml(inShop.join(', '))}</small>
+            </div>
+          ` : ''}
+          <button type="button" class="primary-btn" id="goToShoppingAfterBasketBtn" style="padding:9px; font-size:13px;">
+            Перейти в «🛒 Покупки» →
+          </button>
+        </div>
+      `;
+
+      document.getElementById('closeBasketReportBtn').onclick = () => {
+        basketReport = null;
+        renderBasketReport();
+      };
+
+      document.getElementById('goToShoppingAfterBasketBtn').onclick = async () => {
+        basketReport = null;
+        familyTab = 'shopping';
+        await renderPlannerScreen();
+      };
+    }
+
+    function renderRecipesDrawer() {
+      const listEl = document.getElementById('recipesList');
+      if (!listEl) return;
+
+      if (!mealTemplates.length) {
+        listEl.innerHTML = `<div class="meal-empty">Пока нет сохранённых рецептов — поставьте галочку «Сохранить в шаблоны» при создании блюда или нажмите «⭐ В рецепты» у готового блюда.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = mealTemplates.map(tpl => {
+        const ings = Array.isArray(tpl.ingredients) ? tpl.ingredients : [];
+        const ingText = ings.length
+          ? ings.map(i => i.amount ? `${i.name} (${i.amount})` : i.name).join(', ')
+          : 'Без списка ингредиентов';
+
+        return `
+          <div class="recipe-card">
+            <div class="recipe-info">
+              <div class="recipe-name">${escapeHtml(tpl.dish_name)} <small style="color:var(--btn); font-weight:600">• ${escapeHtml(tpl.meal_type)}</small></div>
+              <div class="recipe-ings">${escapeHtml(ingText)}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+              <button type="button" class="tiny-pill accent" data-use-tpl="${tpl.id}">+ В меню</button>
+              <button type="button" class="del-btn" data-del-tpl="${tpl.id}" title="Удалить шаблон">×</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-use-tpl]').forEach(btn => {
+        btn.onclick = async () => {
+          const tpl = mealTemplates.find(t => Number(t.id) === Number(btn.dataset.useTpl));
+          if (!tpl || !currentUser.family_id) return;
+          btn.disabled = true;
+
+          const targetDay = Number(document.getElementById('recipeTargetDay')?.value || 1);
+          const cleanIngs = (Array.isArray(tpl.ingredients) ? tpl.ingredients : []).map(i => ({
+            name: i.name,
+            amount: i.amount || '',
+            bought: false
+          }));
+
+          await sb.from('meals').insert({
+            author_id: currentUser.telegram_id,
+            family_id: currentUser.family_id,
+            week_start: dateObjToStr(viewWeekStart),
+            day_of_week: targetDay,
+            meal_type: tpl.meal_type || 'Обед',
+            dish_name: tpl.dish_name,
+            ingredients: cleanIngs
+          });
+
+          btn.disabled = false;
+          showToast(`✓ «${tpl.dish_name}» добавлено на ${WEEKDAYS_FULL[targetDay - 1].toLowerCase()}`);
+          await loadWeekMeals();
+        };
+      });
+
+      listEl.querySelectorAll('[data-del-tpl]').forEach(btn => {
+        btn.onclick = async () => {
+          await sb.from('meal_templates').delete().eq('id', Number(btn.dataset.delTpl));
+          await loadWeekMeals();
+        };
+      });
+    }
+
     function renderMeals() {
+      renderBasketReport();
+      renderRecipesDrawer();
+
       const daysContainer = document.getElementById('weekDaysList');
       const shoppingTitle = document.getElementById('shoppingTitle');
       const shoppingListEl = document.getElementById('shoppingList');
@@ -2595,8 +3001,8 @@
 
       const unboughtCount = allIngs.filter(i => !i.bought).length;
       shoppingTitle.textContent = allIngs.length
-        ? `🛒 Ингредиенты недели: осталось ${unboughtCount} из ${allIngs.length}`
-        : `🛒 Все ингредиенты недели (0)`;
+        ? `🥗 Ингредиенты недели: осталось ${unboughtCount} из ${allIngs.length}`
+        : `🥗 Все ингредиенты недели (0)`;
 
       if (!allIngs.length) {
         shoppingListEl.innerHTML = `<div class="meal-empty">Добавьте блюда с ингредиентами, чтобы здесь собрался общий список продуктов</div>`;
@@ -2610,7 +3016,9 @@
         `).join('');
       }
 
+      const templateNames = new Set(mealTemplates.map(t => normProductText(t.dish_name)));
       const todayStr = dateObjToStr(today);
+
       daysContainer.innerHTML = WEEKDAYS_FULL.map((dayName, idx) => {
         const dayNum = idx + 1;
         const dObj = new Date(viewWeekStart);
@@ -2624,6 +3032,7 @@
         const dishesHtml = dayMeals.length
           ? dayMeals.map(meal => {
               const ings = Array.isArray(meal.ingredients) ? meal.ingredients : [];
+              const alreadySaved = templateNames.has(normProductText(meal.dish_name));
               const ingsHtml = ings.length
                 ? `<div class="ing-list">` + ings.map((ing, iIdx) => `
                     <label class="ing-item ${ing.bought ? 'bought' : ''}">
@@ -2644,7 +3053,10 @@
                     <button class="del-btn" data-del-meal="${meal.id}" title="Удалить блюдо">×</button>
                   </div>
                   ${ingsHtml}
-                  <button type="button" class="quick-ing-btn" data-open-quick="${meal.id}">+ ингредиент</button>
+                  <div class="dish-footer-actions">
+                    <button type="button" class="quick-ing-btn" data-open-quick="${meal.id}">+ ингредиент</button>
+                    ${!alreadySaved ? `<button type="button" class="quick-ing-btn" data-save-dish-tpl="${meal.id}">⭐ В рецепты</button>` : ''}
+                  </div>
                   <div class="quick-ing-form" id="quickForm-${meal.id}">
                     <input type="text" id="qName-${meal.id}" placeholder="Ингредиент" />
                     <input type="text" id="qAmt-${meal.id}" placeholder="Кол-во" />
@@ -2673,10 +3085,32 @@
         btn.onclick = () => {
           const form = document.getElementById('mealForm');
           document.getElementById('mealDay').value = btn.dataset.addDay;
+          document.getElementById('saveMealTemplateChk').checked = false;
           resetIngredientRows();
           form.classList.add('open');
           form.scrollIntoView({ behavior: 'smooth', block: 'center' });
           document.getElementById('mealDishName').focus();
+        };
+      });
+
+      daysContainer.querySelectorAll('[data-save-dish-tpl]').forEach(btn => {
+        btn.onclick = async () => {
+          const meal = weekMeals.find(m => Number(m.id) === Number(btn.dataset.saveDishTpl));
+          if (!meal || !currentUser.family_id) return;
+          btn.disabled = true;
+          const cleanIngs = (Array.isArray(meal.ingredients) ? meal.ingredients : []).map(i => ({
+            name: i.name,
+            amount: i.amount || ''
+          }));
+          await sb.from('meal_templates').insert({
+            author_id: currentUser.telegram_id,
+            family_id: currentUser.family_id,
+            meal_type: meal.meal_type || 'Обед',
+            dish_name: meal.dish_name,
+            ingredients: cleanIngs
+          });
+          showToast(`⭐ «${meal.dish_name}» сохранено в рецепты`);
+          await loadWeekMeals();
         };
       });
 
@@ -2727,6 +3161,7 @@
       const dayOfWeek = Number(document.getElementById('mealDay').value);
       const mealType = document.getElementById('mealType').value;
       const dishName = document.getElementById('mealDishName').value.trim();
+      const saveAsTemplate = document.getElementById('saveMealTemplateChk').checked;
       if (!dishName || !currentUser.family_id) return;
 
       const ingredients = [];
@@ -2748,6 +3183,19 @@
         dish_name: dishName,
         ingredients
       });
+
+      if (!error && saveAsTemplate) {
+        const exists = mealTemplates.some(t => normProductText(t.dish_name) === normProductText(dishName));
+        if (!exists) {
+          await sb.from('meal_templates').insert({
+            author_id: currentUser.telegram_id,
+            family_id: currentUser.family_id,
+            meal_type: mealType,
+            dish_name: dishName,
+            ingredients: ingredients.map(i => ({ name: i.name, amount: i.amount }))
+          });
+        }
+      }
 
       saveBtn.disabled = false;
 
@@ -2778,12 +3226,6 @@
     /* ================= 6. ФИНАНСЫ ================= */
 
     function renderFinanceShell() {
-      const optionsHtml = EXPENSE_GROUPS.map(group => `
-        <optgroup label="${escapeHtml(group.label)}">
-          ${group.items.map(item => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join('')}
-        </optgroup>
-      `).join('');
-
       document.getElementById('tabContent').innerHTML = `
         <div class="finance-summary" id="financeSummary">
           <div class="finance-total-label">Общий итог за ${MONTHS[viewMonth].toLowerCase()}</div>
@@ -2799,7 +3241,7 @@
 
         <form class="form-box" id="expenseForm">
           <input type="text" inputmode="decimal" id="expAmount" placeholder="Сумма в рублях (например, 850)" required />
-          <select id="expCategory">${optionsHtml}</select>
+          <select id="expCategory">${buildExpenseOptionsHtml()}</select>
           <div class="form-row">
             <label for="expDate">Дата:</label>
             <input type="date" id="expDate" value="${selectedDate}" style="width:auto" required />
